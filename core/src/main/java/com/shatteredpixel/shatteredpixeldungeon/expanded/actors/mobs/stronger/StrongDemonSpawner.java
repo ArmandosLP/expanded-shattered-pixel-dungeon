@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DemonSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.RipperDemon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
@@ -74,6 +75,11 @@ public class StrongDemonSpawner extends DemonSpawner {
     @Override
     public String description() {
         return super.description() + "\n\n" + Messages.get(this, "talent");
+    }
+
+    @Override
+    public RipperDemon getRipperDemon(){
+        return new StrongRipperDemon();
     }
 
     public static class MagicReflect extends Actor{

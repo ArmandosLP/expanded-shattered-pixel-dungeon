@@ -107,7 +107,7 @@ public class DemonSpawner extends Mob {
 			}
 
 			if (!candidates.isEmpty()) {
-				RipperDemon spawn = new RipperDemon();
+				RipperDemon spawn = getRipperDemon();
 
 				spawn.pos = Random.element( candidates );
 				spawn.state = spawn.HUNTING;
@@ -129,6 +129,10 @@ public class DemonSpawner extends Mob {
 		alerted = false;
 		return super.act();
 	}
+
+    public RipperDemon getRipperDemon(){ // See also StrongDemonSpawner
+        return new RipperDemon();
+    }
 
 	@Override
 	public void damage(int dmg, Object src) {
