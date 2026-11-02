@@ -82,12 +82,13 @@ public class StrongGolem extends Golem {
         }
 
         int door = -1;
+        Blob gw = Dungeon.level.blobs.get(GolemWall.class);
         for (int i : PathFinder.NEIGHBOURS8){
             int p = target + i;
             if (
                     Actor.findChar( p ) == null &&
                     (Dungeon.level.map[p] == Terrain.DOOR || Dungeon.level.map[p] == Terrain.OPEN_DOOR) &&
-                    (Dungeon.level.blobs.get(GolemWall.class) == null || Dungeon.level.blobs.get(GolemWall.class).cur[p] <= 0)
+                    (gw == null || gw.cur == null || gw.cur[p] <= 0)
             ) {
                 door = p;
                 break;
@@ -122,12 +123,13 @@ public class StrongGolem extends Golem {
         spend(TICK);
 
         int doorPos = -1;
+        Blob gw = Dungeon.level.blobs.get(GolemWall.class);
         for (int i : PathFinder.NEIGHBOURS8){
             int p = target + i;
             if (
                     Actor.findChar( p ) == null &&
                     (Dungeon.level.map[p] == Terrain.DOOR || Dungeon.level.map[p] == Terrain.OPEN_DOOR) &&
-                    (Dungeon.level.blobs.get(GolemWall.class) == null || Dungeon.level.blobs.get(GolemWall.class).cur[p] <= 0)
+                    (gw == null || gw.cur == null || gw.cur[p] <= 0)
             ) {
                 doorPos = p;
                 break;
