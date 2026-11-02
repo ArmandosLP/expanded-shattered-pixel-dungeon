@@ -23,7 +23,27 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.ExpandedChallenges;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.GoldenSkeleton;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongBrute;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongCrab;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongDM100;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongDM200;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongElemental;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongEye;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongGhoul;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongGnoll;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongGolem;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongGuard;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongMonk;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongRat;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongShaman;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSkeleton;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSlime;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSnake;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSwarm;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongThief;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongWarlock;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.watabou.utils.Random;
 
@@ -61,9 +81,17 @@ public class MobSpawner extends Actor {
 	}
 
 	public static ArrayList<Class<? extends Mob>> getMobRotation(int depth ){
-		ArrayList<Class<? extends Mob>> mobs = standardMobRotation( depth );
-		addRareMobs(depth, mobs);
-		swapMobAlts(mobs);
+        ArrayList<Class<? extends Mob>> mobs;
+
+        if ( Dungeon.isExpandedChallenged(ExpandedChallenges.STRONGER_MOBS) ){
+            mobs = talentedMobRotation( depth );
+            addRareTalentedMobs(depth, mobs);
+        }else {
+            mobs = standardMobRotation( depth );
+            addRareMobs(depth, mobs);
+        }
+
+        swapMobAlts(mobs);
 		Random.shuffle(mobs);
 		return mobs;
 	}
@@ -212,6 +240,186 @@ public class MobSpawner extends Actor {
 
 	}
 
+    //returns a rotation of talented mobs, unshuffled. Talented mobs challenge
+    private static ArrayList<Class<? extends Mob>> talentedMobRotation( int depth ){
+        switch(depth){
+
+            // Sewers
+            case 1: default:
+                //3x rat, 1x snake
+                return new ArrayList<>(Arrays.asList(
+                        StrongRat.class, StrongRat.class, StrongRat.class,
+                        StrongSnake.class));
+            case 2:
+                //2x rat, 1x snake, 2x gnoll
+                return new ArrayList<>(Arrays.asList(
+                        StrongRat.class, StrongRat.class,
+                        StrongSnake.class,
+                        StrongGnoll.class, StrongGnoll.class));
+            case 3:
+                //1x rat, 1x snake, 3x gnoll, 1x swarm, 1x crab
+                return new ArrayList<>(Arrays.asList(
+                        StrongRat.class,
+                        StrongSnake.class,
+                        StrongGnoll.class, StrongGnoll.class, StrongGnoll.class,
+                        StrongSwarm.class,
+                        StrongCrab.class));
+            case 4: case 5:
+                //1x gnoll, 1x swarm, 2x crab, 2x slime
+                return new ArrayList<>(Arrays.asList(
+                        StrongGnoll.class,
+                        StrongSwarm.class,
+                        StrongCrab.class, StrongCrab.class,
+                        StrongSlime.class, StrongSlime.class));
+
+            // Prison
+            case 6:
+                //3x skeleton, 1x thief, 1x swarm
+                return new ArrayList<>(Arrays.asList(
+                        StrongSkeleton.class, StrongSkeleton.class, StrongSkeleton.class,
+                        StrongThief.class,
+                        StrongSwarm.class));
+            case 7:
+                //3x skeleton, 1x thief, 1x DM-100, 1x guard
+                return new ArrayList<>(Arrays.asList(
+                        StrongSkeleton.class, StrongSkeleton.class, StrongSkeleton.class,
+                        StrongThief.class,
+                        StrongDM100.class,
+                        StrongGuard.class));
+            case 8:
+                //2x skeleton, 1x thief, 2x DM-100, 2x guard, 1x necromancer
+                return new ArrayList<>(Arrays.asList(
+                        StrongSkeleton.class, StrongSkeleton.class,
+                        StrongThief.class,
+                        StrongDM100.class, StrongDM100.class,
+                        StrongGuard.class, Guard.class,
+                        Necromancer.class));
+            case 9: case 10:
+                //1x skeleton, 1x thief, 2x DM-100, 2x guard, 2x necromancer
+                return new ArrayList<>(Arrays.asList(
+                        StrongSkeleton.class,
+                        StrongThief.class,
+                        StrongDM100.class, StrongDM100.class,
+                        StrongGuard.class, StrongGuard.class,
+                        Necromancer.class, Necromancer.class));
+
+            // Caves
+            case 11:
+                //3x bat, 1x brute, 1x shaman
+                return new ArrayList<>(Arrays.asList(
+                        Bat.class, Bat.class, Bat.class,
+                        StrongBrute.class,
+                        StrongShaman.random()));
+            case 12:
+                //2x bat, 2x brute, 1x shaman, 1x spinner
+                return new ArrayList<>(Arrays.asList(
+                        Bat.class, Bat.class,
+                        StrongBrute.class, StrongBrute.class,
+                        StrongShaman.random(),
+                        Spinner.class));
+            case 13:
+                //1x bat, 2x brute, 2x shaman, 2x spinner, 1x DM-200
+                return new ArrayList<>(Arrays.asList(
+                        Bat.class,
+                        StrongBrute.class, StrongBrute.class,
+                        StrongShaman.random(), StrongShaman.random(),
+                        Spinner.class, Spinner.class,
+                        StrongDM200.class));
+            case 14: case 15:
+                //1x bat, 1x brute, 2x shaman, 2x spinner, 2x DM-300
+                return new ArrayList<>(Arrays.asList(
+                        Bat.class,
+                        StrongBrute.class,
+                        StrongShaman.random(), StrongShaman.random(),
+                        Spinner.class, Spinner.class,
+                        StrongDM200.class, StrongDM200.class));
+
+            // City
+            case 16:
+                //3x ghoul, 1x elemental, 1x warlock
+                return new ArrayList<>(Arrays.asList(
+                        StrongGhoul.class, StrongGhoul.class, StrongGhoul.class,
+                        StrongElemental.random(),
+                        StrongWarlock.class));
+            case 17:
+                //1x ghoul, 2x elemental, 1x warlock, 1x monk
+                return new ArrayList<>(Arrays.asList(
+                        StrongGhoul.class,
+                        StrongElemental.random(), StrongElemental.random(),
+                        StrongWarlock.class,
+                        StrongMonk.class));
+            case 18:
+                //1x ghoul, 1x elemental, 2x warlock, 2x monk, 1x golem
+                return new ArrayList<>(Arrays.asList(
+                        StrongGhoul.class,
+                        StrongElemental.random(),
+                        StrongWarlock.class, StrongWarlock.class,
+                        StrongMonk.class, StrongMonk.class,
+                        StrongGolem.class));
+            case 19: case 20:
+                //1x elemental, 2x warlock, 2x monk, 3x golem
+                return new ArrayList<>(Arrays.asList(
+                        StrongElemental.random(),
+                        StrongWarlock.class, StrongWarlock.class,
+                        StrongMonk.class, StrongMonk.class,
+                        StrongGolem.class, StrongGolem.class, StrongGolem.class));
+
+            // Halls
+            case 21:
+                //2x succubus, 1x evil eye
+                return new ArrayList<>(Arrays.asList(
+                        Succubus.class, Succubus.class,
+                        StrongEye.class));
+            case 22:
+                //1x succubus, 1x evil eye
+                return new ArrayList<>(Arrays.asList(
+                        Succubus.class,
+                        StrongEye.class));
+            case 23:
+                //1x succubus, 2x evil eye, 1x scorpio
+                return new ArrayList<>(Arrays.asList(
+                        Succubus.class,
+                        StrongEye.class, StrongEye.class,
+                        Scorpio.class));
+            case 24: case 25: case 26:
+                //1x succubus, 2x evil eye, 3x scorpio
+                return new ArrayList<>(Arrays.asList(
+                        Succubus.class,
+                        StrongEye.class, StrongEye.class,
+                        Scorpio.class, Scorpio.class, Scorpio.class));
+        }
+
+    }
+
+    public static void addRareTalentedMobs( int depth, ArrayList<Class<?extends Mob>> rotation ){
+
+        switch (depth){
+
+            // Sewers
+            default:
+                return;
+            case 4:
+                if (Random.Float() < 0.025f) rotation.add(StrongThief.class);
+                return;
+
+            // Prison
+            case 9:
+                if (Random.Float() < 0.025f) rotation.add(Bat.class);
+                return;
+
+            // Caves
+            case 14:
+                if (Random.Float() < 0.025f) rotation.add(StrongGhoul.class);
+                return;
+
+            // City
+            case 19:
+                if (Random.Float() < 0.025f) rotation.add(Succubus.class);
+                return;
+        }
+    }
+
+
 	//has a chance to add a rarely spawned mobs to the rotation
 	public static void addRareMobs( int depth, ArrayList<Class<?extends Mob>> rotation ){
 
@@ -247,7 +455,7 @@ public class MobSpawner extends Actor {
 		for (int i = 0; i < rotation.size(); i++) {
 			if (Random.Float() < altChance) {
 				Class<? extends Mob> cl = rotation.get(i);
-				Class<? extends Mob> alt = RARE_ALTS.get(cl);
+				Class<? extends Mob> alt = Dungeon.isExpandedChallenged(ExpandedChallenges.STRONGER_MOBS) ? STRONG_RARE_ALTS.get(cl) : RARE_ALTS.get(cl);
 				if (alt != null) {
 					rotation.set(i, alt);
 				}
@@ -275,4 +483,26 @@ public class MobSpawner extends Actor {
 
 		RARE_ALTS.put(Scorpio.class,        Acidic.class);
 	}
+
+    public static final HashMap<Class<?extends Mob>, Class<?extends Mob>> STRONG_RARE_ALTS = new HashMap<>();
+    static {
+        RARE_ALTS.put(StrongRat.class,            Albino.class);
+        RARE_ALTS.put(StrongGnoll.class,          GnollExile.class);
+        RARE_ALTS.put(StrongCrab.class,           HermitCrab.class);
+        RARE_ALTS.put(StrongSlime.class,          CausticSlime.class);
+
+        RARE_ALTS.put(StrongSkeleton.class,       GoldenSkeleton.class);
+        RARE_ALTS.put(StrongThief.class,          Bandit.class);
+        RARE_ALTS.put(Necromancer.class,    SpectralNecromancer.class);
+
+        RARE_ALTS.put(StrongBrute.class,          ArmoredBrute.class);
+        RARE_ALTS.put(StrongDM200.class,          DM201.class);
+
+        RARE_ALTS.put(StrongMonk.class,           Senior.class);
+        //swapping to chaos elemental actually happens in Elemental.random
+        RARE_ALTS.put(StrongElemental.class,      Elemental.ChaosElemental.class);
+
+        RARE_ALTS.put(Scorpio.class,        Acidic.class);
+    }
+
 }
