@@ -22,15 +22,28 @@
 package com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SmokeScreen;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Shadows;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.EyeOfNewt;
+import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
-
-import java.util.ArrayList;
 
 public class StrongDM100 extends DM100 {
 
@@ -38,80 +51,42 @@ public class StrongDM100 extends DM100 {
         HUNTING = new Hunting();
 	}
 
-    boolean enemyWasInFov = false;
-    int enemyLastPos = -1;
     int zapAngle = -1;
 
-    public static final String ENEMY_WAS_IN_FOV = "enemy_was_in_fov";
-    public static final String ENEMY_LAST_POS = "enemy_last_pos";
     public static final String ZAP_ANGLE = "zap_angle";
 
     @Override
     public void storeInBundle(Bundle bundle) {
         super.storeInBundle(bundle);
-        bundle.put(ENEMY_WAS_IN_FOV, enemyWasInFov);
-        bundle.put(ENEMY_LAST_POS,   enemyLastPos);
-        bundle.put(ZAP_ANGLE,        zapAngle);
+        bundle.put(ZAP_ANGLE, zapAngle);
     }
 
     @Override
     public void restoreFromBundle(Bundle bundle) {
         super.restoreFromBundle(bundle);
-        enemyWasInFov = bundle.getBoolean(ENEMY_WAS_IN_FOV);
-        enemyLastPos  = bundle.getInt(ENEMY_LAST_POS);
-        zapAngle      = bundle.getInt(ZAP_ANGLE);
-    }
-
-    @Override
-    protected boolean act() {
-        if (pos == zapAngle) zapAngle = target = -1;
-        boolean result = super.act();
-        if (state != HUNTING){
-            enemyWasInFov = false;
-            enemyLastPos = -1;
-        }
-        return result;
+        zapAngle = bundle.getInt(ZAP_ANGLE);
     }
 
     public class Hunting extends Mob.Hunting{
-
         @Override
         public boolean act(boolean enemyInFOV, boolean justAlerted) {
-            // We might access enemy even if it is null because of enemyWasInFov
-            if (enemy == null) {
-                enemyWasInFov = false;
-                enemyLastPos = -1;
-                zapAngle = -1;
-                return super.act(enemyInFOV, justAlerted);
-            }
+            if (enemy == null) return super.act(enemyInFOV, justAlerted);
 
             if (canAttack(enemy)){
-                zapAngle = -1;
-                enemyLastPos = enemy.pos;
-                enemyWasInFov = true;
+                Buff.append(enemy, MovementDetector.class).dm100ID = id();
                 return super.act(enemyInFOV, justAlerted);
             }
 
-            if (enemyInFOV){
-                enemyLastPos = enemy.pos;
-                enemyWasInFov = true;
-                enemySeen = true;
-            } else {
-                enemySeen = false;
+            enemySeen = enemyInFOV;
+
+            if (target != -1){
+                zapAngle = findZapAngle(target);
+                if (pos == zapAngle) zapAngle = -1;
+                target = -1;
             }
 
-            // If enemy in FOV but can't zap, find an angle
-            if (enemyInFOV){
-                zapAngle = findZapAngle(enemy.pos);
-                if (zapAngle != -1){
-                    int oldPos = pos;
-                    if (getCloser( zapAngle )){
-                        spend( 1 / speed() );
-                        return moveSprite( oldPos, pos );
-                    }else{
-                        return super.act(enemyInFOV, justAlerted);
-                    }
-                }
+            if (enemyInFOV) {
+                Buff.affect(enemy, MovementDetector.class).dm100ID = id();
             }
 
             if (zapAngle != -1){
@@ -120,130 +95,84 @@ public class StrongDM100 extends DM100 {
                     spend( 1 / speed() );
                     return moveSprite( oldPos, pos );
                 }else{
+                    zapAngle = -1;
                     return super.act(enemyInFOV, justAlerted);
-                }
-            }
-
-            // If enemy left FOV, find an angle to the cell it just moved
-            if(enemyWasInFov) {
-                enemyWasInFov = false;
-
-                // We check if last and current pos are adjacent to avoid targeting a teleported char
-                // FIXME This also affects quick moving chars but i can't find a way to avoid that (A buff with less priority then enemy could work)
-                if (Dungeon.level.distance(enemy.pos, enemyLastPos) > 1) {
-                    target = -1;
-                    enemyLastPos = -1;
-                    return super.act(enemyInFOV, justAlerted);
-                }else{
-                    zapAngle = findZapAngle(enemy.pos);
-                    if (zapAngle != -1){
-                        int oldPos = pos;
-                        if (getCloser( zapAngle )){
-                            spend( 1 / speed() );
-                            return moveSprite( oldPos,  pos );
-                        }else{
-                            return super.act(enemyInFOV, justAlerted);
-                        }
-                    }
                 }
             }
 
             return super.act(enemyInFOV, justAlerted);
-
         }
     }
 
+    public void detect(Char ch) {
+        this.target = ch.pos;
+    }
 
-    /*
+    public static class MovementDetector extends Buff {
+        // We want to detect enemies movement independently of his speed and avoid detecting teleports
+        public int dm100ID = -1;
+        private int targetAttachPos = -1;
 
-    public class Hunting extends Mob.Hunting{
+        @Override
+        public boolean attachTo(Char target) {
+            targetAttachPos = target.pos;
+            spend(target.cooldown());
 
-            @Override
-            public boolean act(boolean enemyInFOV, boolean justAlerted) {
-                enemySeen = enemyInFOV;
-
-                // If normal DM100 attack behavior is possible, do that.
-                if (enemySeen && new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos == enemy.pos){
-                    return super.act(enemyInFOV, justAlerted);
-                }
-
-                // Has enemy but can't zap or attack, try to find an angle to zap
-
-                if (enemyInFOV || enemyWasInFov) {
-                    zapTarget = enemy.pos;
-                    enemyWasInFov = enemyInFOV;
-                }
-
-                if (zapTarget != -1){
-                    if (fieldOfView[zapTarget] && Char.findChar(zapTarget) != enemy){
-                        zapTarget = -1;
-                        return super.act(enemyInFOV, justAlerted);
-                    }
-                }else{
-                    return super.act(enemyInFOV, justAlerted);
-                }
-
-                ArrayList<Integer> candidates = new ArrayList<>();
-
-                for (int n : PathFinder.NEIGHBOURS24){
-                    int cell = pos + n;
-                    if (!Dungeon.level.passable[cell]) continue;
-                    if (new Ballistica( cell, zapTarget, Ballistica.MAGIC_BOLT).collisionPos == zapTarget &&
-                            Dungeon.level.distance(cell, zapTarget) <= viewDistance &&
-                            targetVisibleFrom(cell, zapTarget) &&
-                            !Dungeon.level.adjacent(cell, zapTarget)){
-                        candidates.add(cell);
-                    }
-                }
-
-                int bestCell = -1;
-                int bestDist = -1;
-                int distToTarget = Dungeon.level.distance(pos, zapTarget);
-
-                for (int cell : candidates){
-                    int dist = Dungeon.level.distance(cell, zapTarget);
-                    // Try not maintain the same distance
-                    if (dist == distToTarget){
-                        // If two cells are perfect, choose one randomly
-                        if (bestDist == distToTarget){
-                            // If same distance it is perfect
-                            if (Random.Int(2) == 0) continue;
-                            bestCell = cell;
-                        }else {
-                            bestCell = cell;
-                            bestDist = dist;
-                        }
-                    } else if (dist > distToTarget) {
-                        // Only if can't maintain same distance, get far
-                        bestCell = cell;
-                        bestDist = dist;
-                    }
-                }
-
-                if (bestCell != -1){
-                    int oldPos = pos;
-                    if (getCloser(bestCell)) {
-                        spend(1 / speed());
-                        return moveSprite(oldPos, pos);
-                    }
-                }
-
-                // If everything fails
-                return super.act(enemyInFOV, justAlerted);
+            if (target instanceof Hero){
+                actPriority = HERO_PRIO - 5;
+            }else {
+                actPriority = MOB_PRIO - 5;
             }
+            return super.attachTo(target);
         }
 
-     */
+        @Override
+        public boolean act() {
+            Actor ac = findById(dm100ID);
+            if ( !(ac instanceof StrongDM100) || !((StrongDM100) ac).isAlive() ) {
+                detach();
+                return true;
+            }
 
+            StrongDM100 dm = (StrongDM100) ac;
+
+            // If it is not adjacent the char has been teleported. Do not detect.
+            if (Dungeon.level.adjacent(targetAttachPos, target.pos)){
+                dm.detect(target);
+            }
+
+            detach();
+            return true;
+        }
+
+        public static final String DM100_ID = "dm100_id";
+        public static final String TARGET_ATTACH_POS = "target_attach_pos";
+
+        @Override
+        public void restoreFromBundle(Bundle bundle) {
+            super.restoreFromBundle(bundle);
+            dm100ID = bundle.getInt(DM100_ID);
+            targetAttachPos = bundle.getInt(TARGET_ATTACH_POS);
+        }
+
+        @Override
+        public void storeInBundle(Bundle bundle) {
+            super.storeInBundle(bundle);
+            bundle.put(DM100_ID, dm100ID);
+            bundle.put(TARGET_ATTACH_POS, targetAttachPos);
+        }
+    }
 
     public int findZapAngle(int target){
         // We want to find a cell from where this char can zap.
         // It has to be not too close to target and require just a few movement to get there.
         boolean[] passable = Dungeon.findPassable(this, Dungeon.level.passable, fieldOfView, true);
 
-        for (int n : PathFinder.NEIGHBOURS9){
+        for (int n : PathFinder.NEIGHBOURS8){
             passable[target + n] = false;
         }
+
+        passable[pos] = true;
 
         PathFinder.buildDistanceMap(pos, passable);
         int bestCell = -1;
@@ -251,10 +180,10 @@ public class StrongDM100 extends DM100 {
 
         for (int cell = 0; cell < fieldOfView.length; cell++){
             if (!Dungeon.level.passable[cell] || Char.findChar(cell) != null) continue;
-//!fieldOfView[cell] ||
+
             Ballistica zap = new Ballistica( cell, target, Ballistica.MAGIC_BOLT);
 
-            if (zap.collisionPos == target && targetVisibleFrom(cell, target)){
+            if (zap.collisionPos == target && targetVisibleFrom(this, cell, target)){
                 int distToCell = PathFinder.distance[cell];
                 if (distToCell < bestDist && !Dungeon.level.adjacent(cell, target)) {
                     bestCell = cell;
@@ -266,20 +195,72 @@ public class StrongDM100 extends DM100 {
         return bestCell;
     }
 
-    public boolean targetVisibleFrom(int cell, int target){
-        // Checks whether the target will be visible from a different position
-        // We use the same character to ensure that buffs to other attributes do not alter the result
-        int lastPos = this.pos;
-        boolean[] lastFieldOfView = this.fieldOfView;
+    private static boolean[] modifiableBlocking;
 
-        this.pos = cell;
-        Dungeon.level.updateFieldOfView(this, fieldOfView);
-        boolean targetVisible = fieldOfView[target];
+    public static boolean targetVisibleFrom(Char c,  int cell, int target){
+        // Checks whether the target is visible from a different position
 
-        this.pos = lastPos;
-        this.fieldOfView = lastFieldOfView;
-        return targetVisible;
+        int width = Dungeon.level.width();
+        int cx = cell % width;
+        int cy = cell / width;
+        boolean[] fieldOfView = new boolean[Dungeon.level.length()];
+        boolean[] blocking = null;
+        float viewDist = 0;
+
+        boolean sighted = c.buff( Blindness.class ) == null && c.buff( Shadows.class ) == null && c.isAlive();
+
+        if (sighted) {
+            if (modifiableBlocking == null || modifiableBlocking.length != Dungeon.level.losBlocking.length) {
+                modifiableBlocking = new boolean[Dungeon.level.losBlocking.length];
+            }
+
+            //grass is see-through by some specific entities, but not during the fungi quest
+            if (!(Dungeon.level instanceof MiningLevel) || Blacksmith.Quest.Type() != Blacksmith.Quest.FUNGI) {
+                if ((c instanceof Hero && ((Hero) c).subClass == HeroSubClass.WARDEN) ||
+                        c instanceof YogFist.SoiledFist ||
+                        c instanceof GnollGeomancer ||
+                        c instanceof StrongSnake) {
+
+                    System.arraycopy(Dungeon.level.losBlocking, 0, modifiableBlocking, 0, modifiableBlocking.length);
+                    blocking = modifiableBlocking;
+
+                    for (int i = 0; i < blocking.length; i++) {
+                        if (blocking[i] && (Dungeon.level.map[i] == Terrain.HIGH_GRASS || Dungeon.level.map[i] == Terrain.FURROWED_GRASS)) {
+                            blocking[i] = false;
+                        }
+                    }
+                }
+            }
+
+            //allies and specific enemies can see through shrouding fog
+            if ((c.alignment != Char.Alignment.ALLY && !(c instanceof GnollGeomancer))
+                    && Dungeon.level.blobs.containsKey(SmokeScreen.class)
+                    && Dungeon.level.blobs.get(SmokeScreen.class).volume > 0) {
+                if (blocking == null) {
+                    System.arraycopy(Dungeon.level.losBlocking, 0, modifiableBlocking, 0, modifiableBlocking.length);
+                    blocking = modifiableBlocking;
+                }
+                Blob s = Dungeon.level.blobs.get(SmokeScreen.class);
+                for (int i = 0; i < blocking.length; i++) {
+                    if (!blocking[i] && s.cur[i] > 0) {
+                        blocking[i] = true;
+                    }
+                }
+            }
+
+            if (blocking == null) {
+                blocking = Dungeon.level.losBlocking;
+            }
+
+            viewDist = c.viewDistance;
+            if (c instanceof Hero) {
+                viewDist *= 1f + 0.25f * ((Hero) c).pointsInTalent(Talent.FARSIGHT);
+                viewDist *= EyeOfNewt.visionRangeMultiplier();
+            }
+        }
+
+        ShadowCaster.castShadow( cx, cy, width, fieldOfView, blocking, Math.round(viewDist) );
+        return fieldOfView[target];
     }
-
 
 }
