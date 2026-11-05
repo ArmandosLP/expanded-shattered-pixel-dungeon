@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SmokeScreen;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Shadows;
@@ -42,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 
@@ -67,49 +69,139 @@ public class StrongDM100 extends DM100 {
         zapAngle = bundle.getInt(ZAP_ANGLE);
     }
 
+    @Override
+    public String description() {
+        return super.description() + "\n\n" + Messages.get(this, "talent");
+    }
+
     public class Hunting extends Mob.Hunting{
         @Override
         public boolean act(boolean enemyInFOV, boolean justAlerted) {
-            if (enemy == null) return super.act(enemyInFOV, justAlerted);
-
-            if (canAttack(enemy)){
-                Buff.append(enemy, MovementDetector.class).dm100ID = id();
+            if (enemy == null) {
                 return super.act(enemyInFOV, justAlerted);
             }
 
             enemySeen = enemyInFOV;
 
-            if (target != -1){
-                zapAngle = findZapAngle(target);
-                if (pos == zapAngle) zapAngle = -1;
-                target = -1;
+            if (enemyInFOV && !isCharmedBy( enemy ) && canAttack( enemy )) {
+                Buff.append(enemy, MovementDetector.class).dm100ID = id();
+                recentlyAttackedBy.clear();
+                target = enemy.pos;
+                return doAttack(enemy);
             }
 
             if (enemyInFOV) {
                 Buff.affect(enemy, MovementDetector.class).dm100ID = id();
+                target = enemy.pos;
+            }
+
+            // If we have a target and can't attack it, we try to create a zapAngle.
+            // A zapAngle is a position from where we can see and zap our target.
+            if (target != -1){
+                 zapAngle = findZapAngle(target);
             }
 
             if (zapAngle != -1){
                 int oldPos = pos;
-                if (getCloser( zapAngle )){
+                if (getCloserToAngle(zapAngle)){
+                    if (!enemyInFOV && pos == zapAngle) { target = -1; }
                     spend( 1 / speed() );
                     return moveSprite( oldPos, pos );
                 }else{
-                    zapAngle = -1;
                     return super.act(enemyInFOV, justAlerted);
                 }
             }
-
             return super.act(enemyInFOV, justAlerted);
         }
+    }
+
+    // We use getCloserToAngle() to avoid Mob.getCloser() to override path
+    // Our path has custom rules, and we do not want a shorter path, with different criteria, to overwrite it.
+    protected boolean getCloserToAngle(int anglePos){
+        if (rooted || anglePos == pos || !Dungeon.level.insideMap(anglePos)) {
+            return false;
+        }
+
+        int step = -1;
+
+        if (Dungeon.level.adjacent( pos, anglePos )) {
+
+            path = null;
+
+            if (cellIsPathable(anglePos)) {
+                step = anglePos;
+            }
+
+        } else {
+
+            boolean newPath = false;
+
+            //scrap the current path if it's empty, no longer connects to the current location
+            if (path == null || path.isEmpty() || !Dungeon.level.adjacent(pos, path.getFirst()) || path.getLast() != anglePos){
+                newPath = true;
+            }
+
+            //checks if the next cell along the current path can be stepped into
+            if (!newPath && !cellIsPathable( path.getFirst() )) {
+                newPath = true;
+            }
+
+            //generate a new path
+            if (newPath) {
+                boolean[] passable = Dungeon.findPassable(this, Dungeon.level.passable, fieldOfView, true);
+
+                // We cant zap a target if we are adjacent to it
+                for (int n : PathFinder.NEIGHBOURS8){
+                    passable[this.target + n] = false;
+                }
+
+                // We can zap from our own position
+                passable[pos] = true;
+
+                path = PathFinder.find(pos, anglePos, passable);
+            }
+
+            if (path != null && !path.isEmpty()) {
+                step = path.removeFirst();
+            } else {
+                return false;
+            }
+        }
+        if (step != -1) {
+            move( step );
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    // Why is this func private and not protected?! Evaaaaan!
+    protected boolean cellIsPathable( int cell ){
+        if (!Dungeon.level.passable[cell]){
+            if (flying || buff(Amok.class) != null){
+                if (!Dungeon.level.avoid[cell]){
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        }
+        if (Char.hasProp(this, Char.Property.LARGE) && !Dungeon.level.openSpace[cell]){
+            return false;
+        }
+        if (Actor.findChar(cell) != null){
+            return false;
+        }
+
+        return true;
     }
 
     public void detect(Char ch) {
         this.target = ch.pos;
     }
 
+    // Acts just after the character it is attached. Used to warn the DM100 about where the enemy has moved.
     public static class MovementDetector extends Buff {
-        // We want to detect enemies movement independently of his speed and avoid detecting teleports
         public int dm100ID = -1;
         private int targetAttachPos = -1;
 
@@ -171,25 +263,55 @@ public class StrongDM100 extends DM100 {
         for (int n : PathFinder.NEIGHBOURS8){
             passable[target + n] = false;
         }
-
         passable[pos] = true;
 
         PathFinder.buildDistanceMap(pos, passable);
+
         int bestCell = -1;
-        int bestDist = Integer.MAX_VALUE;
+        int bestDistToCell = Integer.MAX_VALUE;  // As close as possible
+        int bestDistToTarg = 0; // As far as possible
 
-        for (int cell = 0; cell < fieldOfView.length; cell++){
-            if (!Dungeon.level.passable[cell] || Char.findChar(cell) != null) continue;
+        for (int cell = 0; cell < Dungeon.level.length(); cell++){
+            if ( !Dungeon.level.passable[cell] || Char.findChar(cell) != null ) continue; // Passable
+            if ( Dungeon.level.adjacent(cell, target) ) continue;                         // Not adjacent to target
 
-            Ballistica zap = new Ballistica( cell, target, Ballistica.MAGIC_BOLT);
+            /*
+            * Custom logic is necessary for many reasons
+            * 1: Target is not actually enemies pos, it is the pos this char thinks the enemy is, so we stop the projectile at target assuming it hit a char.
+            * 2: We don't want this char to stop the projectile, bruh...
+            * 3: If a char in trajectory has same alignment or neutral (Mimics), stop projectile. (it's your allay, should not be a problem for you)
+            * 4: If a char in trajectory has different alignment, stop projectile only if it is visible. (Two steps ahead, hero...)
+            * I am 99.99% sure this will create more problems so there will be more rules added here soon.
+            */
+            boolean collidedTarget = false;
+            Ballistica trajectory = new Ballistica( cell, target, Ballistica.STOP_TARGET );
+            for (int c : trajectory.subPath(0, trajectory.dist)){
+                if ( Dungeon.level.solid[c] ) break;
 
-            if (zap.collisionPos == target && targetVisibleFrom(this, cell, target)){
-                int distToCell = PathFinder.distance[cell];
-                if (distToCell < bestDist && !Dungeon.level.adjacent(cell, target)) {
-                    bestCell = cell;
-                    bestDist = distToCell;
+                if (c == target) {
+                    // Can hit target, does not matter if there is a char or not there
+                    collidedTarget = true;
+                    break;
                 }
+
+                Char ch = Char.findChar(c);
+                if ( ch == null ) continue;
+                if ( ch == this ) continue; // Bro... this bug took hours to catch, and it is stupid as hell...
+                if ( ch.alignment == this.alignment || ch.alignment == Alignment.NEUTRAL ) break;
+                if ( fieldOfView[ch.pos] ) break;
             }
+
+            if ( !collidedTarget ) continue;                           // This char "thinks" he can zap target from cell
+            if ( !targetVisibleFrom(this, cell, target) ) continue; // Target will be visible from cell
+
+            int distToCell = PathFinder.distance[cell];
+            int distToTarg = Dungeon.level.distance(cell, target);
+            if (distToCell <= bestDistToCell && distToTarg > bestDistToTarg) {
+                bestCell       = cell;
+                bestDistToTarg = distToTarg;
+                bestDistToCell = distToCell;
+            }
+
         }
 
         return bestCell;
