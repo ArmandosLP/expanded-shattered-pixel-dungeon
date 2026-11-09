@@ -52,11 +52,8 @@ import java.util.ArrayList;
 public abstract class StrongShaman extends Mob {
 	
 	{
-        HP = HT = 5;
-        defenseSkill = 1;
-
-//		HP = HT = 35;
-//		defenseSkill = 15;
+		HP = HT = 35;
+		defenseSkill = 15;
 		
 		EXP = 8;
 		maxLvl = 16;
