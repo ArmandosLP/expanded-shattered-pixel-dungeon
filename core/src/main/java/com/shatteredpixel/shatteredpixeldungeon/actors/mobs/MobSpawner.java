@@ -292,7 +292,7 @@ public class MobSpawner extends Actor {
                         StrongSkeleton.class, StrongSkeleton.class,
                         StrongThief.class,
                         StrongDM100.class, StrongDM100.class,
-                        StrongGuard.class, Guard.class,
+                        StrongGuard.class, StrongGuard.class,
                         Necromancer.class));
             case 9: case 10:
                 //1x skeleton, 1x thief, 2x DM-100, 2x guard, 2x necromancer
