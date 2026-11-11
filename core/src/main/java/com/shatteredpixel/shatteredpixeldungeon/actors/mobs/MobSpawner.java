@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.expanded.talented.StrongNecromancer;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.ExpandedChallenges;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.GoldenSkeleton;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongBrute;
@@ -293,7 +294,7 @@ public class MobSpawner extends Actor {
                         StrongThief.class,
                         StrongDM100.class, StrongDM100.class,
                         StrongGuard.class, StrongGuard.class,
-                        Necromancer.class));
+                        StrongNecromancer.class));
             case 9: case 10:
                 //1x skeleton, 1x thief, 2x DM-100, 2x guard, 2x necromancer
                 return new ArrayList<>(Arrays.asList(
@@ -301,7 +302,7 @@ public class MobSpawner extends Actor {
                         StrongThief.class,
                         StrongDM100.class, StrongDM100.class,
                         StrongGuard.class, StrongGuard.class,
-                        Necromancer.class, Necromancer.class));
+                        StrongNecromancer.class, StrongNecromancer.class));
 
             // Caves
             case 11:
@@ -493,7 +494,7 @@ public class MobSpawner extends Actor {
 
         RARE_ALTS.put(StrongSkeleton.class,       GoldenSkeleton.class);
         RARE_ALTS.put(StrongThief.class,          Bandit.class);
-        RARE_ALTS.put(Necromancer.class,    SpectralNecromancer.class);
+        RARE_ALTS.put(StrongNecromancer.class,    SpectralNecromancer.class);
 
         RARE_ALTS.put(StrongBrute.class,          ArmoredBrute.class);
         RARE_ALTS.put(StrongDM200.class,          DM201.class);

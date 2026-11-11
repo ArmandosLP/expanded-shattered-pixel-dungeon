@@ -263,7 +263,7 @@ public class Necromancer extends Mob {
 
 	public static class SummoningBlockDamage{}
 	
-	private class Hunting extends Mob.Hunting{
+	protected class Hunting extends Mob.Hunting{
 		
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
