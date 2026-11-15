@@ -23,168 +23,161 @@ package com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Freezing;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.BlobImmunity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.sprites.StrongPiranhaSprite;
-import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
-import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
-
-import java.util.ArrayList;
 
 public class StrongPiranha extends Piranha {
 
 	{
 		spriteClass = StrongPiranhaSprite.class;
 
-//        WANDERING = new StrongPiranha.Wandering();
 	}
 
-    private boolean onLand = false;
-
-	@Override
-	protected boolean act() {
-        if ((Dungeon.level.water[pos] && !flying) && onLand){
+    @Override
+    protected boolean act() {
+        if (Dungeon.level.water[pos] && !flying){
             onLand(false);
+        }
+
+        if (onLand) {
+            sprite.hideAlert();
+            sprite.hideInvestigate();
+            sprite.hideLost();
+
+            spend(speed());
+            targetClosestWaterCell();
+            int oldPos = pos;
+            if (target != -1 && getCloserToWater(target)){
+
+                if (Dungeon.level.water[pos] && !flying){
+                    onLand(false);
+                }
+
+                return moveSprite(oldPos, pos);
+            }
+            return true;
+        }else{
             return super.act();
         }
-
-        if (super.act()){
-            damage(Math.min(HT/10, HP), Dungeon.hero);
-            Buff.affect(this, Vertigo.class,2);
-            spend(TICK);
-            return true;
-        }else {
-            return false;
-        }
-	}
-
-//    private class Wandering extends Mob.Wandering{
-//        @Override
-//        public boolean act(boolean enemyInFOV, boolean justAlerted) {
-//            if (enemyInFOV) {
-//                PathFinder.buildDistanceMap(enemy.pos, Dungeon.level.water, viewDistance);
-//                enemyInFOV = PathFinder.distance[pos] != Integer.MAX_VALUE;
-//            }
-//
-//            return super.act(enemyInFOV, justAlerted);
-//        }
-//    }
-
-    private int randomCell(){
-        ArrayList<Integer> candidates = new ArrayList<>();
-        for (int n : PathFinder.NEIGHBOURS8) {
-            int cell = pos + n;
-            if (!Dungeon.level.solid[cell] && Actor.findChar( cell ) == null
-                    && (!hasProp(this,Property.LARGE) || Dungeon.level.openSpace[cell])) {
-                candidates.add( cell );
-            }
-        }
-
-        return !candidates.isEmpty() ? Random.element(candidates) : -1;
     }
 
-    @Override
-    protected boolean getCloser( int target ) {
-        if (rooted || !onLand) {
-            return super.getCloser(target);
-        }
-
-        int step = Dungeon.findStep( this, target, Dungeon.level.passable, fieldOfView, true );
-
-        if (step != -1) {
-            move( step );
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    protected boolean getFurther( int target ) {
-        if (rooted || !onLand) {
-            return super.getFurther(target);
-        }
-
-        int step = Dungeon.flee( this, target, Dungeon.level.passable, fieldOfView, true );
-
-        if (step != -1) {
-            move( step );
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-
-    private void doRandomMove(){
-        ArrayList<Integer> candidates = new ArrayList<>();
-        for (int n : PathFinder.NEIGHBOURS8) {
-            int cell = pos + n;
-            if (!Dungeon.level.solid[cell] && Actor.findChar( cell ) == null
-                    && (!hasProp(this,Property.LARGE) || Dungeon.level.openSpace[cell])) {
-                candidates.add( cell );
-            }
-        }
-
-        if (candidates.isEmpty()){
-            return;
-        }
-
-        int newPos = Random.element(candidates);
-
-        if (sprite != null && sprite.visible || (Dungeon.hero.fieldOfView != null && Dungeon.hero.fieldOfView[newPos])){
-            Pushing push = new Pushing(this, pos, newPos, new Callback() {
-                @Override
-                public void call() {
-                    randomMove(newPos);
-                    next();
+    private boolean cellIsPathable(int cell ){
+        if (!Dungeon.level.passable[cell]){
+            if (flying || buff(Amok.class) != null){
+                if (!Dungeon.level.avoid[cell]){
+                    return false;
                 }
-            });
-            add(push);
-            return;
-        }else{
-            randomMove(newPos);
-            return;
+            } else {
+                return false;
+            }
         }
+        if (Char.hasProp(this, Char.Property.LARGE) && !Dungeon.level.openSpace[cell]){
+            return false;
+        }
+        if (Actor.findChar(cell) != null){
+            return false;
+        }
+
+        return true;
     }
 
-    private void randomMove(int newPos){
-        pos = newPos;
-        sprite.place(newPos);
-        Dungeon.level.occupyCell( this );
-
-        if (Dungeon.level.pit[newPos]){
-            die(Chasm.class);
-        }else if (Dungeon.level.water[newPos]){
-            onLand(false);
+    protected boolean getCloserToWater( int target ) {
+        if (rooted || target == pos || !Dungeon.level.insideMap(target)) {
+            return false;
         }
+
+        if (Dungeon.level.adjacent( pos, target )){
+            path = null;
+            if (cellIsPathable(target)) {
+                move( target );
+                return true;
+            }else{
+                targetClosestWaterCell();
+            }
+        }
+
+        // If Path is not valid, find a new one
+        boolean newPath = path == null || path.isEmpty() || !Dungeon.level.adjacent(pos, path.getFirst()) || path.getLast() != target;
+
+        if (!newPath) {
+            int nextCell = path.removeFirst();
+
+            // Path is valid, but we don't have access
+            if (!cellIsPathable(nextCell)) {
+                newPath = true;
+                if (!path.isEmpty()) {
+                    for (int i : PathFinder.NEIGHBOURS8) {
+                        if (Dungeon.level.adjacent(pos, nextCell + i) && Dungeon.level.adjacent(nextCell + i, path.getFirst())) {
+                            if (cellIsPathable(nextCell+i)){
+                                path.addFirst(nextCell+i);
+                                newPath = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else {
+                path.addFirst(nextCell);
+            }
+        }
+
+        if (newPath) {
+            targetClosestWaterCell();
+            if (this.target != -1) {
+                path = Dungeon.findPath(this, this.target, Dungeon.level.passable, fieldOfView, true);
+                if (path != null && path.size() > 7){
+                    path = null;
+                }
+            }
+        }
+
+        if (path != null && path.getFirst() != -1) {
+            move( path.removeFirst() );
+            return true;
+        }
+        return false;
     }
 
-	private void onLand(boolean state){
-        onLand = state;
-        ((StrongPiranhaSprite) sprite).onLand(state);
+    @Override
+    public void dieOnLand() {
+        state = WANDERING;
+        onLand(true);
+    }
+
+    private boolean onLand = false;
+    private void onLand(boolean value){
+        if (value == onLand) return;
+
+        onLand = value;
 
         if (onLand){
+            Buff.affect(this, Suffocation.class);
+            sprite.showLost();
+            spend(TICK); // Avoid moving to water immediately
+            ((StrongPiranhaSprite)sprite).suffocate();
+
             for (Class c : new BlobImmunity().immunities()){
                 if (c != Electricity.class && c != Freezing.class){
                     immunities.remove(c);
                 }
             }
             immunities.remove( Burning.class );
-            spend(cooldown() + TICK);
         }else{
+            Buff b = buff(Suffocation.class);
+            if (b != null) b.detach();
+            ((StrongPiranhaSprite)sprite).stopSuffocate();
+
             for (Class c : new BlobImmunity().immunities()){
                 if (c != Electricity.class && c != Freezing.class){
                     immunities.add(c);
@@ -192,22 +185,54 @@ public class StrongPiranha extends Piranha {
             }
             immunities.add( Burning.class );
         }
+    }
 
-	}
+    // Changes the target of this mob to the closest visible water cell
+    private void targetClosestWaterCell(){
+        if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
+            fieldOfView = new boolean[Dungeon.level.length()];
+        }
+        Dungeon.level.updateFieldOfView( this, fieldOfView );
+
+        PathFinder.buildDistanceMap(pos, Dungeon.level.passable, 7);
+
+        int closetDist = Integer.MAX_VALUE;
+        int closetCell = -1;
+
+        for (int cell = 0; cell < fieldOfView.length; cell++){
+            if (fieldOfView[cell] && Dungeon.level.water[cell] && Char.findChar(cell) == null){
+                if (PathFinder.distance[cell] < closetDist){
+                    closetDist = PathFinder.distance[cell];
+                    closetCell = cell;
+                    if (closetDist == 1) break;
+                }
+            }
+        }
+
+        target = closetCell; // This can set the target to -1, which is intentional
+    }
+
+    @Override
+    protected boolean canAttack(Char enemy) {
+        if (onLand) return false;
+        return super.canAttack(enemy);
+    }
+
+    @Override
+    public float speed() {
+        return onLand ? super.speed() / 2 : super.speed();
+    }
 
     @Override
     public CharSprite sprite() {
         StrongPiranhaSprite sprite = (StrongPiranhaSprite)super.sprite();
-        sprite.onLand(onLand);
+        if (onLand) sprite.suffocate();
         return sprite;
     }
 
     @Override
-    public void dieOnLand(){
-        // We leave this method because it is used outside Piranha
-        if (!onLand){
-            onLand(true);
-        }
+    public String description() {
+        return super.description() + "\n\n" + Messages.get(this, "talent");
     }
 
     public static final String ON_LAND = "on_land";
@@ -223,4 +248,15 @@ public class StrongPiranha extends Piranha {
         super.restoreFromBundle(bundle);
         onLand = bundle.getBoolean(ON_LAND);
     }
+
+    // We separate suffocation damage from the mob’s act() to avoid stunning or spending more than one TICK to change damage.
+    public static class Suffocation extends Buff{
+        @Override
+        public boolean act() {
+            target.damage(Math.min(target.HT / 10, target.HP), this);
+            spend(TICK);
+            return true;
+        }
+    }
+
 }

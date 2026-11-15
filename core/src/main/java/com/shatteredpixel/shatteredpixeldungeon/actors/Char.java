@@ -107,6 +107,7 @@ import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.Ferocity;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.Frenzy;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.ShamanBlessing;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.SwarmPoison;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongPiranha;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.items.armor.glyphs.Vitality;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.items.food.RyeBread;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.items.food.WheatBread;
@@ -1099,6 +1100,8 @@ public abstract class Char extends Actor {
 			}
 
 			if (src instanceof DemonicFire)                             icon = FloatingText.DEMONIC_FIRE;
+            if (src instanceof StrongPiranha.Suffocation)               icon = FloatingText.WATER;
+
 			if (src instanceof Hunger)                                  icon = FloatingText.HUNGER;
 			if (src instanceof Burning)                                 icon = FloatingText.BURNING;
 			if (src instanceof Chill || src instanceof Frost)           icon = FloatingText.FROST;

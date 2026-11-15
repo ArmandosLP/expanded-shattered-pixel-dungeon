@@ -25,93 +25,73 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
-import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
 
 public class StrongPiranhaSprite extends MobSprite {
 
-    private Animation suffocate;
+    private final Animation suffocate;
 
-	public StrongPiranhaSprite() {
-		super();
+    public StrongPiranhaSprite() {
+        super();
 
         renderShadow = false;
         perspectiveRaise = 0.2f;
 
-		texture( Assets.Sprites.STRONG_PIRANHA );
-		
-		TextureFilm frames = new TextureFilm( texture, 12, 16 );
-		
-		idle = new Animation( 8, true );
-		idle.frames( frames, 0, 1, 2, 1 );
-		
-		run = new Animation( 20, true );
-		run.frames( frames, 0, 1, 2, 1 );
-		
-		attack = new Animation( 20, false );
-		attack.frames( frames, 3, 4, 5, 6, 7, 8, 9, 10, 11 );
-		
-		die = new Animation( 4, false );
-		die.frames( frames, 12, 13, 14 );
+        texture( Assets.Sprites.STRONG_PIRANHA );
 
-        suffocate = new Animation( 25, true );
-        suffocate.frames( frames, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30);
+        TextureFilm frames = new TextureFilm( texture, 12, 16 );
+
+        idle = new Animation( 8, true );
+        idle.frames( frames, 0, 1, 2, 1 );
+
+        run = new Animation( 20, true );
+        run.frames( frames, 0, 1, 2, 1 );
+
+        attack = new Animation( 20, false );
+        attack.frames( frames, 3, 4, 5, 6, 7, 8, 9, 10, 11 );
+
+        die = new Animation( 4, false );
+        die.frames( frames, 12, 13, 14 );
+
+        suffocate = new Animation( 15, true );
+        suffocate.frames( frames, 15,15,15,15, 16, 17, 18, 19 );
 
         play( idle );
-	}
-
-    private static int sufF = 15;
-
-    @Override
-    public void update() {
-        super.update();
-        if (onLand){
-            if (curAnim == suffocate){
-                float f = sufF - curFrame;
-
-                if (f >= (double) (sufF / 2)){
-                    f = sufF - f;
-                }
-
-                shadowWidth  = 1f - (0.04f * f);
-                shadowOffset = 0.5f + (0.25f * f);
-            }
-
-            renderShadow = true;
-        }else{
-            renderShadow = false;
-            perspectiveRaise = 0.2f;
-        }
     }
 
     private boolean onLand = false;
 
-    public void onLand(boolean onLand){
-        this.onLand = onLand;
-        if (onLand){
-            play(suffocate);
-        }else{
-            play(idle);
+    public void suffocate(){
+        renderShadow = true;
+        play(suffocate);
+        onLand = true;
+    }
+
+    public void stopSuffocate() {
+        renderShadow = false;
+        onLand = false;
+        idle();
+    }
+
+    @Override
+    public void link(Char ch) {
+        super.link(ch);
+        if (!onLand) renderShadow = false;
+    }
+
+    @Override
+    public void play(Animation anim) {
+        if (anim == die || !onLand) {
+            super.play(anim);
         }
     }
 
-	@Override
-	public void link(Char ch) {
-		super.link(ch);
-		renderShadow = false;
-	}
+    @Override
+    public void onComplete( Animation anim ) {
+        super.onComplete( anim );
 
-	@Override
-	public void onComplete( Animation anim ) {
-		super.onComplete( anim );
-
-		if (anim == suffocate && ch.isAlive()){
+        if (anim == attack) {
             GameScene.ripple( ch.pos );
         }
-
-		if (anim == attack) {
-			GameScene.ripple( ch.pos );
-		}
-	}
-
+    }
 }

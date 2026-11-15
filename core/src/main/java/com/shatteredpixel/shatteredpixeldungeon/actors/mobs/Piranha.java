@@ -76,7 +76,6 @@ public class Piranha extends Mob {
 				sprite.emitter().burst(Speck.factory( Speck.JET ), 10);
 			}
 			dieOnLand();
-            if (this instanceof StrongPiranha) return super.act();
 			return true;
 		} else {
 			return super.act();
