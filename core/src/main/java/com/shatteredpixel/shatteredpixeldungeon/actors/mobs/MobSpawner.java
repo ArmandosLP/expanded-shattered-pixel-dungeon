@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.St
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSkeleton;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSlime;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSnake;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSpinner;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSwarm;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongThief;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongWarlock;
@@ -317,14 +318,14 @@ public class MobSpawner extends Actor {
                         Bat.class, Bat.class,
                         StrongBrute.class, StrongBrute.class,
                         StrongShaman.random(),
-                        Spinner.class));
+                        StrongSpinner.class));
             case 13:
                 //1x bat, 2x brute, 2x shaman, 2x spinner, 1x DM-200
                 return new ArrayList<>(Arrays.asList(
                         Bat.class,
                         StrongBrute.class, StrongBrute.class,
                         StrongShaman.random(), StrongShaman.random(),
-                        Spinner.class, Spinner.class,
+                        StrongSpinner.class, StrongSpinner.class,
                         StrongDM200.class));
             case 14: case 15:
                 //1x bat, 1x brute, 2x shaman, 2x spinner, 2x DM-300
@@ -332,7 +333,7 @@ public class MobSpawner extends Actor {
                         Bat.class,
                         StrongBrute.class,
                         StrongShaman.random(), StrongShaman.random(),
-                        Spinner.class, Spinner.class,
+                        StrongSpinner.class, StrongSpinner.class,
                         StrongDM200.class, StrongDM200.class));
 
             // City

@@ -71,7 +71,7 @@ public class Spinner extends Mob {
 		return super.drRoll() + Random.NormalIntRange(0, 6);
 	}
 
-	private int webCoolDown = 0;
+	protected int webCoolDown = 0;
 	private int lastEnemyPos = -1;
 
 	private static final String WEB_COOLDOWN = "web_cooldown";
@@ -224,7 +224,7 @@ public class Spinner extends Mob {
 		immunities.add(Web.class);
 	}
 
-	private class Hunting extends Mob.Hunting {
+	protected class Hunting extends Mob.Hunting {
 
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
