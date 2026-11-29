@@ -43,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.St
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSlime;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSnake;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSpinner;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSuccubus;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSwarm;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongThief;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongWarlock;
@@ -370,23 +371,23 @@ public class MobSpawner extends Actor {
             case 21:
                 //2x succubus, 1x evil eye
                 return new ArrayList<>(Arrays.asList(
-                        Succubus.class, Succubus.class,
+                        StrongSuccubus.class, StrongSuccubus.class,
                         StrongEye.class));
             case 22:
                 //1x succubus, 1x evil eye
                 return new ArrayList<>(Arrays.asList(
-                        Succubus.class,
+                        StrongSuccubus.class,
                         StrongEye.class));
             case 23:
                 //1x succubus, 2x evil eye, 1x scorpio
                 return new ArrayList<>(Arrays.asList(
-                        Succubus.class,
+                        StrongSuccubus.class,
                         StrongEye.class, StrongEye.class,
                         Scorpio.class));
             case 24: case 25: case 26:
                 //1x succubus, 2x evil eye, 3x scorpio
                 return new ArrayList<>(Arrays.asList(
-                        Succubus.class,
+                        StrongSuccubus.class,
                         StrongEye.class, StrongEye.class,
                         Scorpio.class, Scorpio.class, Scorpio.class));
         }
@@ -416,7 +417,7 @@ public class MobSpawner extends Actor {
 
             // City
             case 19:
-                if (Random.Float() < 0.025f) rotation.add(Succubus.class);
+                if (Random.Float() < 0.025f) rotation.add(StrongSuccubus.class);
                 return;
         }
     }

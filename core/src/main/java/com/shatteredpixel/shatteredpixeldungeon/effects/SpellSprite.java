@@ -34,6 +34,8 @@ import java.util.HashMap;
 public class SpellSprite extends Image {
 
     // ------------------- EXPANDED ------------------- //
+    public static final int MAGIC_COUNTER = 17;
+
     public static final int HEALING    = 16;
     public static final int WILLING_SACRIFICE    = 15;
     public static final int FEROCITY    = 14;
