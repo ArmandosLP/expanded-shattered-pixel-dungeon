@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.St
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongGuard;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongMonk;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongRat;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongScorpio;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongShaman;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSkeleton;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSlime;
@@ -383,13 +384,13 @@ public class MobSpawner extends Actor {
                 return new ArrayList<>(Arrays.asList(
                         StrongSuccubus.class,
                         StrongEye.class, StrongEye.class,
-                        Scorpio.class));
+                        StrongScorpio.class));
             case 24: case 25: case 26:
                 //1x succubus, 2x evil eye, 3x scorpio
                 return new ArrayList<>(Arrays.asList(
                         StrongSuccubus.class,
                         StrongEye.class, StrongEye.class,
-                        Scorpio.class, Scorpio.class, Scorpio.class));
+                        StrongScorpio.class, StrongScorpio.class, StrongScorpio.class));
         }
 
     }

@@ -1489,6 +1489,7 @@ public abstract class Char extends Actor {
 		BOSS_MINION,
 		UNDEAD,
 		DEMONIC,
+		DEMONIC ( new HashSet<Class>(), new HashSet<Class>( Arrays.asList(PoisonousSpikes.class) )),
 		INORGANIC ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Bleeding.class, ToxicGas.class, Poison.class) )),
 		FIERY ( new HashSet<Class>( Arrays.asList(WandOfFireblast.class, Elemental.FireElemental.class)),
