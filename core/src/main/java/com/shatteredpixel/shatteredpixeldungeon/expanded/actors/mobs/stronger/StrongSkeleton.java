@@ -62,14 +62,12 @@ public class StrongSkeleton extends Skeleton {
         float roll = Random.Float();
         if (m instanceof StrongSkeleton && Dungeon.isExpandedChallenged(ExpandedChallenges.STRONGER_MOBS)){
             ((StrongSkeleton) m).durability = 1;
-            if (roll < 0.25f){
+            if (roll < 0.33f){
                 ((StrongSkeleton) m).weapon =  Weapon.SWORD;
-            } else if (roll < 0.50f){
+            } else if (roll < 0.66f){
                 ((StrongSkeleton) m).weapon =  Weapon.SPEAR;
-            } else if (roll < 0.75f){
+            } else {
                 ((StrongSkeleton) m).weapon =  Weapon.SHIELD;
-            }else{
-                ((StrongSkeleton) m).weapon =  Weapon.NONE;
             }
         }
     }
@@ -111,7 +109,7 @@ public class StrongSkeleton extends Skeleton {
 
         switch (weapon){
             case SWORD:
-                result = super.attack(enemy, dmgMulti / 5, dmgBonus, accMulti);
+                result = super.attack(enemy, dmgMulti / 5, dmgBonus, accMulti * 2);
                 if (result) {
                     Buff.affect( enemy, Bleeding.class).set( ( (float) damageRoll()) );
                     breakWeapon();
