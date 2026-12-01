@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongWarlock;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.sprites.WeakWraithSprite;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
@@ -59,6 +60,7 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class Spectronomicon extends Artifact {
 
@@ -393,6 +395,12 @@ public class Spectronomicon extends Artifact {
             actPriority = MOB_PRIO - 1; // Act after mobs to be able to aggro after they move
         }
 
+        public static final HashSet<Class> INVALID_MOBS = new HashSet<>();
+        static {
+            // Technically neutral, but alignment is enemy so hero can attack it
+            INVALID_MOBS.add( StrongWarlock.Shadow.class );
+        }
+
         public static int BASE_TIME_TO_LIVE = 5;
         protected int masterID;
         protected int timeToLive;
@@ -418,7 +426,8 @@ public class Spectronomicon extends Artifact {
                         mob != master &&
                         mob.alignment == Alignment.ENEMY &&
                         !mob.isCharmedBy(master) &&
-                        !(ww.mobTaget(mob) instanceof WeakWraith))
+                        !(ww.mobTarget(mob) instanceof WeakWraith) &&
+                        !INVALID_MOBS.contains(mob.getClass()))
                 {
 
                     // Prioritize enemies visible by master
@@ -512,7 +521,7 @@ public class Spectronomicon extends Artifact {
         }
 
         // FIXME This would not be necessary if mob had a get target method
-        private Char mobTaget(Mob mob){
+        private Char mobTarget(Mob mob){
             if (mob.isTargeting(null)){ return null; }
             for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )) {
                 if (mob.isTargeting(m)){
