@@ -101,6 +101,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.blobs.DemonicFlame;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.blobs.PoisonousSpikes;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.DemonicFire;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.Sticky;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.Ferocity;
@@ -1488,7 +1489,6 @@ public abstract class Char extends Actor {
 				new HashSet<Class>( Arrays.asList(AllyBuff.class, Dread.class) )),
 		BOSS_MINION,
 		UNDEAD,
-		DEMONIC,
 		DEMONIC ( new HashSet<Class>(), new HashSet<Class>( Arrays.asList(PoisonousSpikes.class) )),
 		INORGANIC ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Bleeding.class, ToxicGas.class, Poison.class) )),
