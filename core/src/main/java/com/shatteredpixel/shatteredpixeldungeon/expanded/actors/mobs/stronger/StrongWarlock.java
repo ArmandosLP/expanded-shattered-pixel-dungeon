@@ -351,14 +351,37 @@ public class StrongWarlock extends Mob implements Callback {
             properties.add(Property.INORGANIC);
             properties.add(Property.STATIC);
 
-            WANDERING = new Wandering();
-            state = WANDERING;
+            PASSIVE = new Passive();
+            state = PASSIVE;
         }
 
         private int warlockID = -1;
         private int deathTimer = 3;
 
-        private class Wandering extends Mob.Wandering {
+        @Override
+        public void notice() {
+            // do nothing
+        }
+
+        @Override
+        protected boolean getCloser(int target) {
+            return false;
+        }
+
+        @Override
+        protected boolean getFurther(int target) {
+            return false;
+        }
+
+        @Override
+        protected boolean act() {
+            if (state != PASSIVE) state = PASSIVE;
+            enemy = null;
+            target = -1;
+            return super.act();
+        }
+
+        private class Passive extends Mob.Passive {
             @Override
             public boolean act(boolean enemyInFOV, boolean justAlerted) {
                 enemySeen = enemyInFOV;
@@ -372,6 +395,8 @@ public class StrongWarlock extends Mob implements Callback {
                 if (deathTimer <= 0){
                     die(null);
                 }
+
+                sprite.hideEmo();
 
                 spend(TICK);
                 return true;
