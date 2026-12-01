@@ -24,59 +24,11 @@ package com.shatteredpixel.shatteredpixeldungeon.expanded.sprites;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongShaman;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
-import com.watabou.noosa.TextureFilm;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ShamanSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 
-public abstract class StrongShamanSprite extends MobSprite {
-
-	public int boltType;
-
-	protected abstract int texOffset();
-
-	public StrongShamanSprite() {
-		super();
-		
-		int c = texOffset();
-		
-		texture( Assets.Sprites.SHAMAN );
-		
-		TextureFilm frames = new TextureFilm( texture, 12, 15 );
-		
-		idle = new Animation( 2, true );
-		idle.frames( frames, c+0, c+0, c+0, c+1, c+0, c+0, c+1, c+1 );
-		
-		run = new Animation( 12, true );
-		run.frames( frames, c+4, c+5, c+6, c+7 );
-		
-		attack = new Animation( 12, false );
-		attack.frames( frames, c+2, c+3, c+0 );
-		
-		zap = attack.clone();
-		
-		die = new Animation( 12, false );
-		die.frames( frames, c+8, c+9, c+10 );
-		
-		play( idle );
-	}
-
-	public void zap( int cell) {
-
-		super.zap( cell );
-
-		MagicMissile.boltFromChar( parent,
-				boltType,
-				this,
-				cell,
-				new Callback() {
-					@Override
-					public void call() {
-						((StrongShaman)ch).onZapComplete();
-					}
-				} );
-		Sample.INSTANCE.play( Assets.Sounds.ZAP );
-	}
+public abstract class StrongShamanSprite extends ShamanSprite {
 
     public void buff( int cell) {
 
@@ -95,44 +47,37 @@ public abstract class StrongShamanSprite extends MobSprite {
         Sample.INSTANCE.play( Assets.Sounds.ZAP );
     }
 
-	@Override
-	public void onComplete( Animation anim ) {
-		if (anim == zap) {
-			idle();
-		}
-		super.onComplete( anim );
-	}
-	
-	public static class Red extends StrongShamanSprite {
-		{
-			boltType = MagicMissile.SHAMAN_RED;
-		}
-		
-		@Override
-		protected int texOffset() {
-			return 0;
-		}
-	}
-	
-	public static class Blue extends StrongShamanSprite {
-		{
-			boltType = MagicMissile.SHAMAN_BLUE;
-		}
-		
-		@Override
-		protected int texOffset() {
-			return 21;
-		}
-	}
-	
-	public static class Purple extends StrongShamanSprite {
-		{
-			boltType = MagicMissile.SHAMAN_PURPLE;
-		}
-		
-		@Override
-		protected int texOffset() {
-			return 42;
-		}
-	}
+    public static class Red extends StrongShamanSprite {
+        {
+            boltType = MagicMissile.SHAMAN_RED;
+        }
+
+        @Override
+        protected int texOffset() {
+            return 0;
+        }
+    }
+
+    public static class Blue extends StrongShamanSprite {
+        {
+            boltType = MagicMissile.SHAMAN_BLUE;
+        }
+
+        @Override
+        protected int texOffset() {
+            return 21;
+        }
+    }
+
+    public static class Purple extends StrongShamanSprite {
+        {
+            boltType = MagicMissile.SHAMAN_PURPLE;
+        }
+
+        @Override
+        protected int texOffset() {
+            return 42;
+        }
+    }
+
 }
