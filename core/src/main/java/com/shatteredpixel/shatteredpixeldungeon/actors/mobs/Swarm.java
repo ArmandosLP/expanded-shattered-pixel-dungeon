@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSwarm;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -123,9 +124,13 @@ public class Swarm extends Mob {
 	public int attackSkill( Char target ) {
 		return 10;
 	}
-	
+
+    protected Swarm createClone(){
+        return new Swarm();
+    }
+
 	private Swarm split() {
-		Swarm clone = new Swarm();
+		Swarm clone = createClone();
 		clone.generation = generation + 1;
 		clone.EXP = 0;
 		if (buff( Burning.class ) != null) {
