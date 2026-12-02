@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.expanded.ExpandedChallenges;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.sprites.StrongSkeletonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
@@ -55,6 +56,10 @@ public class StrongSkeleton extends Skeleton {
     }
 
     private Weapon weapon = null; //only initially
+
+    public Weapon curWeapon(){
+        return weapon;
+    }
     private int durability = 0;
 
     public static void rollForWeapon(Mob m){
@@ -86,7 +91,10 @@ public class StrongSkeleton extends Skeleton {
             StrongSkeletonSprite sprite = (StrongSkeletonSprite) this.sprite;
 
             sprite.setWeapon(StrongSkeleton.Weapon.NONE);
-            if (sprite.visible) { sprite.weaponBreakEffect(); }
+            if (sprite.visible) {
+                sprite.weaponBreakEffect();
+                AttackIndicator.target(this);
+            }
         }
     }
 

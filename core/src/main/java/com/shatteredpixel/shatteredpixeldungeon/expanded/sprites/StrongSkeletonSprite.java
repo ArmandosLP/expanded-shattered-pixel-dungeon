@@ -23,6 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon.expanded.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultBossElemental;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.EarthParticle;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSkeleton;
@@ -76,6 +78,15 @@ public class StrongSkeletonSprite extends MobSprite {
 			emitter().burst( Speck.factory( Speck.BONE ), 6 );
 		}
 	}
+
+    @Override
+    public void linkVisuals(Char ch) {
+        super.linkVisuals(ch);
+        if (ch instanceof StrongSkeleton && ((StrongSkeleton) ch).curWeapon() != null){
+            weapon = ((StrongSkeleton) ch).curWeapon();
+        }
+        updateAnimations();
+    }
 
 	@Override
 	public int blood() {
