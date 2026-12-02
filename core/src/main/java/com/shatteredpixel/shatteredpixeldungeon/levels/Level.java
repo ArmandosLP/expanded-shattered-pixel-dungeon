@@ -69,6 +69,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SacrificialParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.WindParticle;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.blobs.PoisonousSpikes;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongDemonSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSkeleton;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSlime;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSnake;
@@ -1333,8 +1334,11 @@ public abstract class Level implements Bundlable {
 		int cx = c.pos % width();
 		int cy = c.pos / width();
 		
-		boolean sighted = c.buff( Blindness.class ) == null && c.buff( Shadows.class ) == null
-						&& c.isAlive();
+		boolean sighted = c.buff( Blindness.class ) == null &&
+                c.buff( Shadows.class ) == null &&
+                c.buff( StrongDemonSpawner.Ablepsia.class ) == null &&
+                c.isAlive();
+
 		if (sighted) {
 			boolean[] blocking = null;
 

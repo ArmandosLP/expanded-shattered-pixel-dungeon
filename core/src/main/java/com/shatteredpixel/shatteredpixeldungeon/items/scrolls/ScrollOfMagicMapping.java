@@ -23,9 +23,11 @@ package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongDemonSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -41,6 +43,11 @@ public class ScrollOfMagicMapping extends Scroll {
 
 	@Override
 	public void doRead() {
+
+        for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+            // Doesn't matter if it is not inside field of view, the scroll reaches it anyway.
+            if (mob instanceof StrongDemonSpawner) { ((StrongDemonSpawner)mob).triggerReflect(this); }
+        }
 
 		detach(curUser.belongings.backpack);
 		int length = Dungeon.level.length();

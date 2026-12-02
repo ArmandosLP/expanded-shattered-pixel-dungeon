@@ -43,12 +43,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfCleansing;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfDread;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfPsionicBlast;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -61,7 +63,7 @@ public class StrongDemonSpawner extends DemonSpawner {
 
     @Override
     public void damage(int dmg, Object src) {
-        if (src instanceof Scroll || src instanceof Wand){
+        if (src instanceof Scroll){
             triggerReflect(src);
         }
         super.damage(dmg, src);
@@ -101,6 +103,7 @@ public class StrongDemonSpawner extends DemonSpawner {
         protected boolean act() {
             ShatteredPixelDungeon.scene().add(new Beam.DeathRay(beamOrigin, beamTarget));
             Sample.INSTANCE.play( Assets.Sounds.RAY );
+            GameScene.flash( 0x80FFFFFF,  true);
 
             if (!Dungeon.hero.isAlive()) {
                 Actor.remove(this);
@@ -124,6 +127,11 @@ public class StrongDemonSpawner extends DemonSpawner {
                 Buff.affect(Dungeon.hero,PlayerDread.class).set(PlayerDread.DURATION);
             } else if (src instanceof ScrollOfLullaby) {
                 Buff.affect(Dungeon.hero,EternalDrowsy.class,EternalDrowsy.DURATION);
+            } else if (src instanceof ScrollOfMagicMapping) {
+                Buff.affect(Dungeon.hero, Ablepsia.class, Ablepsia.DURATION);
+                Dungeon.observe();
+            } else if (src instanceof ScrollOfRage){
+                Buff.affect(Dungeon.hero, Decay.class, Decay.DURATION);
             }
 
             Actor.remove( this );
@@ -228,7 +236,7 @@ public class StrongDemonSpawner extends DemonSpawner {
     public static class EternalDrowsy extends FlavourBuff{
         {
             announced = true;
-            type = buffType.NEUTRAL;
+            type = buffType.NEUTRAL; // Neutral so it cannot be cleansed
         }
 
         public static final float DURATION = 5f;
@@ -350,4 +358,47 @@ public class StrongDemonSpawner extends DemonSpawner {
             left = bundle.getInt(LEFT);
         }
     }
+
+    public static class Ablepsia extends FlavourBuff {
+
+        public static final float DURATION = 500f;
+
+        {
+            type = buffType.NEUTRAL; // Neutral so it cannot be cleansed
+            announced = true;
+        }
+
+        @Override
+        public void detach() {
+            super.detach();
+            Dungeon.observe();
+        }
+
+        @Override
+        public int icon() {
+            return BuffIndicator.BLINDNESS;
+        }
+
+        @Override
+        public void tintIcon(Image icon) {
+            icon.hardlight(1, 0, 0);
+        }
+
+    }
+
+    public static class Decay extends FlavourBuff{
+
+        public static final float DURATION = 300f;
+
+        @Override
+        public int icon() {
+            return BuffIndicator.WEAKNESS;
+        }
+
+        @Override
+        public void tintIcon(Image icon) {
+            icon.hardlight(1, 0, 0);
+        }
+    }
+
 }
