@@ -23,7 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.expanded.talented.StrongNecromancer;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongBat;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongNecromancer;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.ExpandedChallenges;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.GoldenSkeleton;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongBrute;
@@ -311,20 +312,20 @@ public class MobSpawner extends Actor {
             case 11:
                 //3x bat, 1x brute, 1x shaman
                 return new ArrayList<>(Arrays.asList(
-                        Bat.class, Bat.class, Bat.class,
+                        StrongBat.class, StrongBat.class, StrongBat.class,
                         StrongBrute.class,
                         StrongShaman.random()));
             case 12:
                 //2x bat, 2x brute, 1x shaman, 1x spinner
                 return new ArrayList<>(Arrays.asList(
-                        Bat.class, Bat.class,
+                        StrongBat.class, StrongBat.class,
                         StrongBrute.class, StrongBrute.class,
                         StrongShaman.random(),
                         StrongSpinner.class));
             case 13:
                 //1x bat, 2x brute, 2x shaman, 2x spinner, 1x DM-200
                 return new ArrayList<>(Arrays.asList(
-                        Bat.class,
+                        StrongBat.class,
                         StrongBrute.class, StrongBrute.class,
                         StrongShaman.random(), StrongShaman.random(),
                         StrongSpinner.class, StrongSpinner.class,
@@ -332,7 +333,7 @@ public class MobSpawner extends Actor {
             case 14: case 15:
                 //1x bat, 1x brute, 2x shaman, 2x spinner, 2x DM-300
                 return new ArrayList<>(Arrays.asList(
-                        Bat.class,
+                        StrongBat.class,
                         StrongBrute.class,
                         StrongShaman.random(), StrongShaman.random(),
                         StrongSpinner.class, StrongSpinner.class,
@@ -408,7 +409,7 @@ public class MobSpawner extends Actor {
 
             // Prison
             case 9:
-                if (Random.Float() < 0.025f) rotation.add(Bat.class);
+                if (Random.Float() < 0.025f) rotation.add(StrongBat.class);
                 return;
 
             // Caves
