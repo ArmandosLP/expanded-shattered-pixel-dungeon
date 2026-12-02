@@ -19,7 +19,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.expanded.talented;
+package com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -35,9 +35,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.RotHeart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.RotLasher;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.SpectralNecromancer;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
-import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongPiranha;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.items.artifacts.Spectronomicon;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 
@@ -62,6 +62,11 @@ public class StrongNecromancer extends Necromancer {
     public void restoreFromBundle(Bundle bundle) {
         super.restoreFromBundle(bundle);
         zapPos = bundle.getInt(ZAP_POS);
+    }
+
+    @Override
+    public String description() {
+        return super.description() + "\n\n" + Messages.get(this, "talent");
     }
 
     protected class Hunting extends Necromancer.Hunting {
