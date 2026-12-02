@@ -70,6 +70,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SacrificialPar
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.WindParticle;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.blobs.PoisonousSpikes;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSkeleton;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSlime;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSnake;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -1195,6 +1196,9 @@ public abstract class Level implements Bundlable {
 				if (ch.buff(Ooze.class) != null){
 					ch.buff(Ooze.class).act();
 				}
+                if (ch.buff(StrongSlime.Sticky.class) != null){
+                    ch.buff(StrongSlime.Sticky.class).act();
+                }
 			}
 
 			if ( (map[ch.pos] == Terrain.GRASS || map[ch.pos] == Terrain.EMBERS)

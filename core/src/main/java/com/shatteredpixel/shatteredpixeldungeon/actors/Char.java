@@ -103,12 +103,12 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.blobs.DemonicFlame;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.blobs.PoisonousSpikes;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.DemonicFire;
-import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.Sticky;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.Ferocity;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.Frenzy;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.ShamanBlessing;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.SwarmPoison;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongPiranha;
+import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongSlime;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.items.armor.glyphs.Vitality;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.items.food.RyeBread;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.items.food.WheatBread;
@@ -703,6 +703,7 @@ public abstract class Char extends Actor {
 		float defRoll = Random.Float( defStat );
 		if (defender.buff(Bless.class) != null) defRoll *= 1.25f;
         if (attacker.buff(  ShamanBlessing.Purple.class) != null) defRoll *= 1.2f;
+        if (attacker.buff(  StrongSlime.Sticky.class ) != null) defRoll *= 0.5f;
 		if (defender.buff(  Hex.class) != null) defRoll *= 0.8f;
 		if (defender.buff( Daze.class) != null) defRoll *= 0.5f;
 		for (ChampionEnemy buff : defender.buffs(ChampionEnemy.class)){
@@ -827,7 +828,6 @@ public abstract class Char extends Actor {
 	public float speed() {
 		float speed = baseSpeed;
 		if ( buff( Cripple.class ) != null ) speed /= 2f;
-        if ( buff( Sticky.class )  != null ) speed /= 2f;
 		if ( buff( Stamina.class ) != null) speed *= 1.5f;
 		if ( buff( Adrenaline.class ) != null) speed *= 2f;
 		if ( buff( Haste.class ) != null) speed *= 3f;
