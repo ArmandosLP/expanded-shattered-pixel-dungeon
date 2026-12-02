@@ -59,4 +59,33 @@ public class BannerSprites {
 		}
 		return icon;
 	}
+
+/*
+    private static final int xpOS = 512; // Offset
+
+    public static Image get( Type type ) {
+        Image icon = new Image( Assets.Interfaces.BANNERS );
+        switch (type) {
+            case TITLE_PORT:
+                icon.frame( icon.texture.uvRect( xpOS+0, 0, xpOS+139, 116 ) );
+                break;
+            case TITLE_GLOW_PORT:
+                icon.frame( icon.texture.uvRect( xpOS+139, 0, xpOS+278, 116 ) );
+                break;
+            case TITLE_LAND:
+                icon.frame( icon.texture.uvRect( xpOS+0, 116, xpOS+240, 194) );
+                break;
+            case TITLE_GLOW_LAND:
+                icon.frame( icon.texture.uvRect( xpOS+240, 116, xpOS+480, 194 ) );
+                break;
+            case BOSS_SLAIN:
+                icon.frame( icon.texture.uvRect( 0, 157, 127, 225 ) );
+                break;
+            case GAME_OVER:
+                icon.frame( icon.texture.uvRect( 128, 157, 256, 192 ) );
+                break;
+        }
+        return icon;
+    }
+    */
 }
