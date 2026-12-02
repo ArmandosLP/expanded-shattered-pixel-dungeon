@@ -241,6 +241,10 @@ public class StrongWarlock extends Warlock {
             // do nothing
         }
 
+        public void rollToDropLoot(){
+            // do nothing
+        }
+
         @Override
         protected boolean getCloser(int target) {
             return false;
