@@ -6,6 +6,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Swarm;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
@@ -18,6 +19,7 @@ public class SwarmPoison extends Buff implements Hero.Doom{
     private int left = 0;
 
     {
+        announced = true;
         type = buffType.NEGATIVE;
     }
 
@@ -55,7 +57,15 @@ public class SwarmPoison extends Buff implements Hero.Doom{
     }
 
     public void extend(int amount) {
-        left = Math.max(0,left + amount) ;
+        int lastStage = stage();
+        left = Math.max(0,left + amount);
+
+        if (stage() > lastStage){
+            if (target.isAlive() && target.sprite != null && target.sprite.visible){
+                target.sprite.showStatus(CharSprite.WARNING, Messages.titleCase(name()));
+            }
+        }
+        
         if (left == 0) {detach();}
     }
 
