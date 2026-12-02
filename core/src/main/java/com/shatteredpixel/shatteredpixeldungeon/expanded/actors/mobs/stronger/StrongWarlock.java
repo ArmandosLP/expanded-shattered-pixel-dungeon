@@ -22,55 +22,30 @@
 package com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Warlock;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.sprites.ShadowWarlockSprite;
-import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAggression;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.sprites.StrongWarlockSprite;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
-import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
-import com.watabou.utils.Random;
 
+public class StrongWarlock extends Warlock {
 
-public class StrongWarlock extends Mob implements Callback {
-
-	private static final float TIME_TO_ZAP              = 1f;
     private static final float TIME_TO_CREATE_SHADOW    = 1f;
 
 	{
 		spriteClass = StrongWarlockSprite.class;
-		
-		HP = HT = 70;
-		defenseSkill = 18;
-		
-		EXP = 11;
-		maxLvl = 21;
-		
-		loot = Generator.Category.POTION;
-		lootChance = 0.5f;
-
-		properties.add(Property.UNDEAD);
-
         HUNTING = new Hunting();
 	}
 
@@ -184,21 +159,6 @@ public class StrongWarlock extends Mob implements Callback {
         }
     }
 
-	@Override
-	public int damageRoll() {
-        return Random.NormalIntRange( 12, 18 );
-	}
-	
-	@Override
-	public int attackSkill( Char target ) {
-		return 25;
-	}
-	
-	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 8);
-	}
-
     private Shadow getShadowForComboZap(){
         for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
             if (
@@ -215,25 +175,12 @@ public class StrongWarlock extends Mob implements Callback {
 
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		return super.canAttack(enemy) ||
-                new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos == enemy.pos ||
-                getShadowForComboZap() != null;
+		return super.canAttack(enemy) || getShadowForComboZap() != null;
 	}
 
-    // FIXME Refactor this
 	protected boolean doAttack( Char enemy ) {
-        if (Dungeon.level.adjacent( pos, enemy.pos )){
-            return super.doAttack( enemy );
-        }
-
-        if (new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos == enemy.pos){
-            if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
-                sprite.zap( enemy.pos );
-                return false;
-            } else {
-                zap();
-                return true;
-            }
+        if (Dungeon.level.adjacent( pos, enemy.pos ) || new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos == enemy.pos){
+            return super.doAttack(enemy);
         }
 
         Shadow shadow = getShadowForComboZap();
@@ -251,78 +198,9 @@ public class StrongWarlock extends Mob implements Callback {
         return super.doAttack( enemy );
 	}
 
-	//used so resistances can differentiate between melee and magical attacks
-	public static class DarkBolt{}
-	
-	protected void zap() {
-		spend( TIME_TO_ZAP );
-
-		Invisibility.dispel(this);
-		Char enemy = this.enemy;
-		if (hit( this, enemy, true )) {
-			//TODO would be nice for this to work on ghost/statues too
-            if (enemy == Dungeon.hero && Random.Int( 2 ) == 0) {
-                Buff.prolong( enemy, Degrade.class, Degrade.DURATION );
-                Sample.INSTANCE.play( Assets.Sounds.DEGRADE );
-            }
-			
-			int dmg = Random.NormalIntRange( 12, 18 );
-			dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
-
-			//logic for DK taking 1/2 damage from aggression stoned minions
-			if ( enemy.buff(StoneOfAggression.Aggression.class) != null
-					&& enemy.alignment == alignment
-					&& (Char.hasProp(enemy, Property.BOSS) || Char.hasProp(enemy, Property.MINIBOSS))){
-				dmg *= 0.5f;
-			}
-
-			enemy.damage( dmg, new DarkBolt() );
-			
-			if (enemy == Dungeon.hero && !enemy.isAlive()) {
-				Badges.validateDeathFromEnemyMagic();
-				Dungeon.fail( this );
-				GLog.n( Messages.get(this, "bolt_kill") );
-			}
-		} else {
-			enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
-		}
-	}
-	
-	public void onZapComplete() {
-		zap();
-		next();
-	}
-	
-	@Override
-	public void call() {
-		next();
-	}
-
-	@Override
-	public Item createLoot(){
-
-		// 1/6 chance for healing, scaling to 0 over 8 drops
-		if (Random.Int(3) == 0 && Random.Int(8) > Dungeon.LimitedDrops.WARLOCK_HP.count ){
-			Dungeon.LimitedDrops.WARLOCK_HP.count++;
-			return new PotionOfHealing();
-		} else {
-			Item i;
-			do {
-				i = Generator.randomUsingDefaults(Generator.Category.POTION);
-			} while (i instanceof PotionOfHealing);
-			return i;
-		}
-
-	}
-
-    @Override
-    public String name() {
-        return Messages.get(Warlock.class, "name");
-    }
-
     @Override
     public String description() {
-        return Messages.get(Warlock.class, "desc") + "\n\n" + Messages.get(this, "talent");
+        return super.description() + "\n\n" + Messages.get(this, "talent");
     }
 
     public static final String SHADOW_ID = "SHADOW_ID";

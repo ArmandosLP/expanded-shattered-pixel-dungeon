@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.expanded.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
 import com.watabou.noosa.TextureFilm;
@@ -54,6 +55,12 @@ public class ShadowWarlockSprite extends MobSprite {
 		
 		play( idle );
 	}
+
+    @Override
+    public void link(Char ch) {
+        super.link(ch);
+        renderShadow = false;
+    }
 
     @Override
     public void die() {

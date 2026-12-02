@@ -24,12 +24,12 @@ package com.shatteredpixel.shatteredpixeldungeon.expanded.sprites;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger.StrongWarlock;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.WarlockSprite;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 
-public class StrongWarlockSprite extends MobSprite {
+public class StrongWarlockSprite extends WarlockSprite {
 
     protected Animation comboZap;
 
@@ -86,26 +86,9 @@ public class StrongWarlockSprite extends MobSprite {
         Sample.INSTANCE.play( Assets.Sounds.ZAP );
     }
 
-	public void zap( int cell ) {
-
-		super.zap( cell );
-
-		MagicMissile.boltFromChar( parent,
-				MagicMissile.SHADOW,
-				this,
-				cell,
-				new Callback() {
-					@Override
-					public void call() {
-						((StrongWarlock)ch).onZapComplete();
-					}
-				} );
-		Sample.INSTANCE.play( Assets.Sounds.ZAP );
-	}
-	
 	@Override
 	public void onComplete( Animation anim ) {
-		if (anim == zap || anim == comboZap) {
+		if (anim == comboZap) {
 			idle();
 		}
 		super.onComplete( anim );
