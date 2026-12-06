@@ -5,14 +5,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Swarm;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
-
-import java.awt.datatransfer.FlavorEvent;
 
 public class SwarmPoison extends Buff implements Hero.Doom{
 
@@ -29,20 +28,31 @@ public class SwarmPoison extends Buff implements Hero.Doom{
 
         // Starting from fever immune system stops working
         if (stage <= STAGE_2) { left -= 1; }
-        else { left += 1; }
+        if (target == Dungeon.hero && Dungeon.hero.resting && stage != STAGE_4) { left -= 1; }
 
-        if (left <= 0) {detach();}
+        if (left <= 0) {
+            detach();
+            return true;
+        }
 
         // Death sentence in stage 4, antidote obligatory
         if (stage == STAGE_4){
-            target.damage(1 + ((left - DELIRIUM) / 100),this);
+            target.damage(5,this);
         }
 
         // STAGE_3 acts as a FlavourBuff, see this.speedFactor() and Char.spend()
 
-        if (stage >= STAGE_2 && Random.Int(DELIRIUM - left) == 0){
-            if (target instanceof Hero) {((Hero) target).interrupt();} // Interrupt the player to avoid unfair pit falling
-            Buff.prolong(target, Vertigo.class, 1 + ((float) (left - IRRITATION) / 50));
+        // STAGE_2 Random chance to get Vertigo, gets more common in every stage
+        if (stage >= STAGE_2){
+            int vertigoChance;
+            if      (stage == STAGE_2) { vertigoChance = 25; }
+            else if (stage == STAGE_3) { vertigoChance = 15; }
+            else         /* STAGE_4 */ { vertigoChance = 5;  }
+
+            if (target.isAlive() && Random.Int(vertigoChance) == 0){
+                Buff.prolong(target, Vertigo.class, stage);
+                if (target == Dungeon.hero) { Dungeon.hero.interrupt(); }
+            }
         }
 
         // STAGE_1 dose nothing
@@ -51,9 +61,21 @@ public class SwarmPoison extends Buff implements Hero.Doom{
         return true;
     }
 
-    // Cap to 20% so player dies while crawling
+    public void processFood(Food food){
+        // Stage 4 can only be survived with an antidote
+        if (stage() != STAGE_4){
+            extend( -(int) (food.energy / 3) );
+        }
+    }
+
     public float speedFactor(){
-        return Math.max(0.2f, 1f - (float)(left - FEVER) / 200);
+        int stage = stage();
+        if (stage == STAGE_3){
+            return 0.67f;
+        } else if (stage == STAGE_4) {
+            return 0.5f;
+        }
+        return 1f;
     }
 
     public void extend(int amount) {
@@ -75,8 +97,8 @@ public class SwarmPoison extends Buff implements Hero.Doom{
     public static final int STAGE_4 = 4; // Delirium
 
     public static final int ITCH = 0;
-    public static final int IRRITATION = 200;
-    public static final int FEVER = 350;
+    public static final int IRRITATION = 150;
+    public static final int FEVER = 300;
     public static final int DELIRIUM = 500;
 
     public int stage() {
@@ -103,7 +125,18 @@ public class SwarmPoison extends Buff implements Hero.Doom{
 
     @Override
     public String desc() {
+        if (stage() == STAGE_4){
+            return Messages.get(this, "desc_" + stage());
+        }
         return Messages.get(this, "desc_" + stage(), left);
+    }
+
+    @Override
+    public String iconTextDisplay() {
+        if (stage() != STAGE_4) {
+            return Integer.toString(left);
+        }
+        return "";
     }
 
     private static final String LEFT = "left";

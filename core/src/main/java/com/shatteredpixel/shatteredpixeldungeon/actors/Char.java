@@ -1107,6 +1107,7 @@ public abstract class Char extends Actor {
 
 			if (src instanceof DemonicFire)                             icon = FloatingText.DEMONIC_FIRE;
             if (src instanceof StrongPiranha.Suffocation)               icon = FloatingText.WATER;
+            if (src instanceof SwarmPoison)                             icon = FloatingText.POISON;
 
 			if (src instanceof Hunger)                                  icon = FloatingText.HUNGER;
 			if (src instanceof Burning)                                 icon = FloatingText.BURNING;
@@ -1115,7 +1116,7 @@ public abstract class Char extends Actor {
 			if (src instanceof Burning)                                 icon = FloatingText.BURNING;
 			if (src instanceof Electricity)                             icon = FloatingText.SHOCKING;
 			if (src instanceof Bleeding)                                icon = FloatingText.BLEEDING;
-			if (src instanceof ToxicGas || src instanceof SwarmPoison)  icon = FloatingText.TOXIC;
+			if (src instanceof ToxicGas)                                icon = FloatingText.TOXIC;
 			if (src instanceof Corrosion)                               icon = FloatingText.CORROSION;
 			if (src instanceof Poison)                                  icon = FloatingText.POISON;
 			if (src instanceof Ooze)                                    icon = FloatingText.OOZE;

@@ -38,7 +38,7 @@ public class StrongSwarm extends Swarm {
     @Override
     public int attackProc( Char enemy, int damage ) {
         if (enemy.buff(BlobImmunity.class) == null){
-            Buff.affect(enemy, SwarmPoison.class).extend(50);
+            Buff.affect(enemy, SwarmPoison.class).extend(25);
         }
         return super.attackProc( enemy, damage );
     }
