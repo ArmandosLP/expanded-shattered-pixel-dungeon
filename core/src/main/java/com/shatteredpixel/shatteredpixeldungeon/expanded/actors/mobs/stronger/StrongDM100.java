@@ -281,6 +281,7 @@ public class StrongDM100 extends DM100 {
             * 2: We don't want this char to stop the projectile, bruh...
             * 3: If a char in trajectory has same alignment or neutral (Mimics), stop projectile. (it's your allay, should not be a problem for you)
             * 4: If a char in trajectory has different alignment, stop projectile only if it is visible. (Two steps ahead, hero...)
+            * 5: If this is above a door and the trajectory goes above it, stop it because the door will be closed after moving (Prevents infinite loops)
             * I am 99.99% sure this will create more problems so there will be more rules added here soon.
             */
             boolean collidedTarget = false;
@@ -291,6 +292,10 @@ public class StrongDM100 extends DM100 {
                 if (c == target) {
                     // Can hit target, does not matter if there is a char or not there
                     collidedTarget = true;
+                    break;
+                }
+
+                if (pos == c && Dungeon.level.map[pos] == Terrain.OPEN_DOOR){
                     break;
                 }
 
