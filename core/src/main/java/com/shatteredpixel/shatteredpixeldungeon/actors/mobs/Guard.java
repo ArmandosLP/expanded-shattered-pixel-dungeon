@@ -43,7 +43,7 @@ import com.watabou.utils.Random;
 public class Guard extends Mob {
 
 	//they can only use their chains once
-	private boolean chainsUsed = false;
+	protected boolean chainsUsed = false;
 
 	{
 		spriteClass = GuardSprite.class;
@@ -67,7 +67,7 @@ public class Guard extends Mob {
 		return Random.NormalIntRange(4, 12);
 	}
 
-	private boolean chain(int target){
+	protected boolean chain(int target){
 		if (chainsUsed || enemy.properties().contains(Property.IMMOVABLE))
 			return false;
 
@@ -120,7 +120,7 @@ public class Guard extends Mob {
 		return true;
 	}
 
-	private void pullEnemy( Char enemy, int pullPos ){
+	protected void pullEnemy( Char enemy, int pullPos ){
 		enemy.pos = pullPos;
 		enemy.sprite.place(pullPos);
 		Dungeon.level.occupyCell(enemy);
