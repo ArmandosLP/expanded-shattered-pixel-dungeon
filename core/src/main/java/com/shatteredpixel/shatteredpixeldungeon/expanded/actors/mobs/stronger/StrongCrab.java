@@ -25,32 +25,13 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Crab;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfSirensSong;
-import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CrabSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
-public class StrongCrab extends Mob {
-
-	{
-		spriteClass = CrabSprite.class;
-		
-		HP = HT = 15;
-		defenseSkill = 5;
-		baseSpeed = 2f;
-		
-		EXP = 4;
-		maxLvl = 9;
-		
-		loot = MysteryMeat.class;
-		lootChance = 0.167f;
-
-	}
+public class StrongCrab extends Crab {
 
     private boolean canSwap(Char ch){
         if (ch instanceof StrongCrab){ return false; }
@@ -95,29 +76,8 @@ public class StrongCrab extends Mob {
     }
 
     @Override
-    public int damageRoll() {
-        return Random.NormalIntRange( 1, 7 );
-    }
-
-    @Override
-    public int attackSkill( Char target ) {
-        return 12;
-    }
-
-    @Override
-    public int drRoll() {
-        return super.drRoll() + Random.NormalIntRange(0, 4);
-    }
-
-
-    @Override
-    public String name() {
-        return Messages.get(Crab.class, "name");
-    }
-
-    @Override
     public String description() {
-        return Messages.get(Crab.class, "desc") + "\n\n" + Messages.get(this, "talent");
+        return super.description() + "\n\n" + Messages.get(this, "talent");
     }
 
     public static class Swapper extends Actor {
@@ -155,19 +115,29 @@ public class StrongCrab extends Mob {
         }
 
         private void swapChars(){
-            final int swapedPos = swapedChar.pos; // swaped can die with 1 damage, avoid null pointer
             swapedChar.damage(1,this);
 
-            if (swapedChar != null && swapedChar.isAlive()){
+            if (swapedChar.isAlive()){
                 swaperChar.interact(swapedChar);
             } else {
-                swaperChar.move(swapedPos);
+                swaperChar.move(swapedChar.pos);
+
+                // FIXME Char.moveSprite() is protected, can't just do swaperChar.moveSprite()
+                CharSprite sprite = swaperChar.sprite;
+                int to = swapedChar.pos;
+                int from = swaperChar.pos;
+
+                if (sprite.isVisible() && sprite.parent != null && (Dungeon.level.heroFOV[from] || Dungeon.level.heroFOV[to])) {
+                    sprite.move( from, to );
+                } else {
+                    sprite.turnTo(from, to);
+                    sprite.place( to );
+                }
             }
 
             next();
             remove(this);
         }
-
     }
 
 }
