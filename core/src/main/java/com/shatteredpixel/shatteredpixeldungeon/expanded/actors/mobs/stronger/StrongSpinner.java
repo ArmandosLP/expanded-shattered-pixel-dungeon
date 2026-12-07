@@ -48,15 +48,18 @@ public class StrongSpinner extends Spinner {
 
     protected int leapCooldown = 0;
     protected int leapTarget = -1;
+    protected int leapStart = -1;
 
     private static final String LEAP_COOLDOWN = "leap_cooldown";
     private static final String LEAP_TARGET   = "leap_target";
+    private static final String LEAP_START   = "leap_start";
 
     @Override
     public void storeInBundle(Bundle bundle) {
         super.storeInBundle(bundle);
         bundle.put(LEAP_COOLDOWN, leapCooldown);
         bundle.put(LEAP_TARGET, leapTarget);
+        bundle.put(LEAP_START, leapStart);
     }
 
     @Override
@@ -64,6 +67,7 @@ public class StrongSpinner extends Spinner {
         super.restoreFromBundle(bundle);
         leapCooldown = bundle.getInt(LEAP_COOLDOWN);
         leapTarget = bundle.getInt(LEAP_TARGET);
+        leapStart = bundle.getInt(LEAP_START);
     }
 
     @Override
@@ -113,6 +117,7 @@ public class StrongSpinner extends Spinner {
                 if (leapTarget == -1 && leapCooldown <= 0 && Dungeon.level.distance(pos, enemy.pos) == 3){
                     leapTarget = calcLeapPos(enemy.pos);
                     if (leapTarget != -1){
+                        leapStart = pos;
                         leapCooldown = 10;
                         spend(TICK);
 
@@ -129,8 +134,10 @@ public class StrongSpinner extends Spinner {
 
                 if (leapTarget != -1){
 
-                    if (rooted){
+                    // We want the player to be able to interrupt the leap by pushing the spinner
+                    if (rooted || leapStart != pos){
                         leapTarget = -1;
+                        leapStart = -1;
                         return super.act(enemyInFOV, justAlerted);
                     }
 
@@ -153,6 +160,7 @@ public class StrongSpinner extends Spinner {
                         // Can't leap.
                         if (validNeighbour == -1){
                             leapTarget = -1;
+                            leapStart = -1;
                             return super.act(enemyInFOV, justAlerted);
                         }
                     }
@@ -176,6 +184,7 @@ public class StrongSpinner extends Spinner {
                                 }
                                 occupyCell(cellToOccupy);
                                 leapTarget = -1;
+                                leapStart = -1;
                                 next();
                             }
                         });
@@ -187,9 +196,9 @@ public class StrongSpinner extends Spinner {
                         }
                         occupyCell(cellToOccupy);
                         leapTarget = -1;
+                        leapStart = -1;
                         return true;
                     }
-
 
                 }
             }
