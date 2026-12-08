@@ -40,8 +40,10 @@ public class StrongBrute extends Brute {
             enemySeen = enemyInFOV;
             boolean result = super.act(enemyInFOV, justAlerted);
 
-            if (attackOpportunity && enemy != null && canAttack(enemy)){
+            if (attackOpportunity && enemy != null && canAttack(enemy) && !isCharmedBy(enemy)){
                 doAttack(enemy);
+            }else{
+                attackOpportunity = false;
             }
 
             return result;
@@ -72,9 +74,10 @@ public class StrongBrute extends Brute {
     protected boolean getCloser(int target) {
         if (enemy == null || buff(BruteRage.class) == null) return super.getCloser(target);
 
-        attackOpportunity = enemySeen && !canAttack(enemy);
+        // If the enemy was not attackable but after moving it is, get an attack opportunity
+        boolean canNotAttackVisibleEnemy = enemySeen && !canAttack(enemy);
         boolean result = super.getCloser(target);
-        attackOpportunity = attackOpportunity && result;
+        attackOpportunity = canNotAttackVisibleEnemy && result;
 
         return result;
     }
