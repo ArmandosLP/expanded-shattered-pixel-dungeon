@@ -49,7 +49,7 @@ public class StrongScorpio extends Scorpio {
         int result = super.defenseProc(enemy, damage);
 
         Ballistica b = new Ballistica(pos, enemy.pos, Ballistica.PROJECTILE);
-        if (b.path != null && b.path.size() > 1){
+        if (b.path != null && b.path.size() > 1 && !Dungeon.level.solid[b.path.get(1)]){
             applyWebToCell(b.path.get(1));
             if ( enemy.pos == b.path.get(1) ) Buff.append(enemy, SpikeTrigger.class).setup();
         }
