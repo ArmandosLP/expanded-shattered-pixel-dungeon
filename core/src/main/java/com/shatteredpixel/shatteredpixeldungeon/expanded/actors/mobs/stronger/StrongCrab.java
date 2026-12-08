@@ -34,17 +34,15 @@ import com.watabou.utils.PathFinder;
 public class StrongCrab extends Crab {
 
     private boolean canSwap(Char ch){
+        // Do not swap with other creatures that are also swap. Avoid loops.
         if (ch instanceof StrongCrab){ return false; }
 
-        if (ch.invisible > 0) { return false; }
-        if (ch.properties().contains(Property.IMMOVABLE) || ch.properties().contains(Property.LARGE)) { return false; }
-        if (rooted || ch.rooted){ return false; }
+        // Charmed enemy conserve there enemy, this can create infinite swap loops. (Char trying to swap with his ally (The hero), to get to their enemy (Also the hero))
+        if (isCharmedBy(ch)){ return false; }
 
-        if (isCharmedBy(Dungeon.hero) || buff(ScrollOfSirensSong.Enthralled.class) != null){
-            if (ch.alignment != Alignment.ALLY ) { return false; }
-        }else{
-            if (ch.alignment != Alignment.ENEMY ) { return false; }
-        }
+        if (ch.invisible > 0) { return false; }
+        if (Char.hasProp(ch, Property.IMMOVABLE) || Char.hasProp(ch, Property.LARGE)) { return false; }
+        if (rooted || ch.rooted){ return false; }
 
         if (Dungeon.level.distance(ch.pos, target) >= Dungeon.level.distance(pos, target)){ return false; }
         return canInteract(ch);
