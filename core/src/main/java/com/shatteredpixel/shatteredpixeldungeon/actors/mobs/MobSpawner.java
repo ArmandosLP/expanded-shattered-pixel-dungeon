@@ -507,7 +507,7 @@ public class MobSpawner extends Actor {
         //swapping to chaos elemental actually happens in Elemental.random
         RARE_ALTS.put(StrongElemental.class,      Elemental.ChaosElemental.class);
 
-        RARE_ALTS.put(Scorpio.class,        Acidic.class);
+        RARE_ALTS.put(StrongScorpio.class,        Acidic.class);
     }
 
 }
