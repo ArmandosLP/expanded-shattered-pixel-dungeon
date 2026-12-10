@@ -27,8 +27,15 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalWisp;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Eye;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Shaman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Succubus;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Warlock;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
@@ -36,7 +43,6 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.buffs.ShamanBlessing;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Grim;
@@ -186,6 +192,10 @@ public class StrongSuccubus extends Succubus {
                 name = ((ClericSpell) src).name();
             } else if (src instanceof Weapon.Enchantment) {
                 name = ((Weapon.Enchantment) src).name();
+            } else if (src instanceof Char) {
+                name = ((Char) src).name();
+            } else if (src instanceof ArmorAbility){
+                name = ((ArmorAbility) src).name();
             }
 
             return Messages.get(this, "desc", Math.max(1, counterDmg), name);
@@ -198,7 +208,6 @@ public class StrongSuccubus extends Succubus {
             // Inmune
             CAN_COUNTER_MAGIC.remove( Charm.class );
             CAN_COUNTER_MAGIC.remove( ScrollOfTeleportation.class );
-            CAN_COUNTER_MAGIC.remove( ChaliceOfBlood.class );
 
             // Positive buff
             CAN_COUNTER_MAGIC.remove( ShamanBlessing.Red.class );
@@ -207,6 +216,17 @@ public class StrongSuccubus extends Succubus {
 
             // Can Self trigger
             CAN_COUNTER_MAGIC.remove( MagicCounter.class );
+
+            // It would be unfair for the player to receive a MagicCounter from these courses because the player does not control them.
+            // Some of them are impossible to happen, like YogFist.BrightFist.LightBeam, but other can technically happen, like Warlock.DarkBolt.
+            // In any case, these sources do not have a name() function, MagicCounter buff can not show it in his desc.
+            CAN_COUNTER_MAGIC.remove( DM100.LightningBolt.class );
+            CAN_COUNTER_MAGIC.remove( Shaman.EarthenBolt.class );
+            CAN_COUNTER_MAGIC.remove( CrystalWisp.LightBeam.class );
+            CAN_COUNTER_MAGIC.remove( Warlock.DarkBolt.class );
+            CAN_COUNTER_MAGIC.remove( Eye.DeathGaze.class );
+            CAN_COUNTER_MAGIC.remove( YogFist.BrightFist.LightBeam.class );
+            CAN_COUNTER_MAGIC.remove( YogFist.DarkFist.DarkBolt.class );
         }
 
     }
