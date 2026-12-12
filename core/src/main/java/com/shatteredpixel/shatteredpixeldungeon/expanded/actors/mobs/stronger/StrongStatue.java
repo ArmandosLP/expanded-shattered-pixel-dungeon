@@ -23,7 +23,9 @@ package com.shatteredpixel.shatteredpixeldungeon.expanded.actors.mobs.stronger;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -55,6 +57,17 @@ public class StrongStatue extends Statue {
 	}
 
     protected Potion potion = null;
+
+    @Override
+    public boolean add(Buff buff) {
+        if (potion != null && !isImmune(buff.getClass())){
+            if (buff instanceof Chill || buff instanceof Frost){
+                potion.shatter(pos);
+                potion = null;
+            }
+        }
+        return super.add(buff);
+    }
 
     @Override
     protected boolean act() {
