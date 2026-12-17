@@ -65,7 +65,7 @@ public class StrongSpinnerSprite extends SpinnerSprite {
 
 	@Override
 	public void onComplete( Animation anim ) {
-		if (anim == zap) {
+		if (anim == prep) {
 			play( run );
 		}
 		super.onComplete( anim );

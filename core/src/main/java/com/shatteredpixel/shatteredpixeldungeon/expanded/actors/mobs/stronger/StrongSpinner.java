@@ -111,98 +111,97 @@ public class StrongSpinner extends Spinner {
     private class Hunting extends Spinner.Hunting {
         @Override
         public boolean act(boolean enemyInFOV, boolean justAlerted) {
+            webCoolDown = 1000;
             // Always prioritize web throwing
-            if (enemyInFOV && webCoolDown > 0 && !isCharmedBy(enemy)){
+            if (enemyInFOV && webCoolDown > 0 && !isCharmedBy(enemy)) {
 
-                if (leapTarget == -1 && leapCooldown <= 0 && Dungeon.level.distance(pos, enemy.pos) == 3){
+                if (leapTarget == -1 && leapCooldown <= 0 && Dungeon.level.distance(pos, enemy.pos) == 3) {
                     leapTarget = calcLeapPos(enemy.pos);
-                    if (leapTarget != -1){
+                    if (leapTarget != -1) {
                         leapStart = pos;
                         leapCooldown = 10;
                         spend(TICK);
 
-                        if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[leapTarget]){
+                        if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[leapTarget]) {
                             GLog.w(Messages.get(StrongSpinner.this, "leap"));
                             GameScene.targetedCell(leapTarget, TICK);
-                            ((StrongSpinnerSprite)sprite).leapPrep( leapTarget );
+                            ((StrongSpinnerSprite) sprite).leapPrep(leapTarget);
                             Dungeon.hero.interrupt();
                         }
 
                         return true;
                     }
                 }
+            }
 
-                if (leapTarget != -1){
+            if (leapTarget != -1){
 
-                    // We want the player to be able to interrupt the leap by pushing the spinner
-                    if (rooted || leapStart != pos){
+                // We want the player to be able to interrupt the leap by pushing the spinner
+                if (rooted || leapStart != pos){
+                    leapTarget = -1;
+                    leapStart = -1;
+                    return super.act(enemyInFOV, justAlerted);
+                }
+
+                // If a Char is present in leap target find an adjacent free space to move after.
+                final Char leapTargetChar = Char.findChar(leapTarget);
+                int validNeighbour = -1;
+
+                if (leapTargetChar != null) {
+                    // Leap does not cost time, but, if a Char is present in leap target, we attack it immediately after, so spend an action here.
+                    spend(TICK);
+
+                    for (int n : PathFinder.NEIGHBOURS8) {
+                        int nPos = leapTarget + n;
+                        if (canOccupyCell(nPos)){
+                            validNeighbour = nPos;
+                            break;
+                        }
+                    }
+
+                    // Can't leap.
+                    if (validNeighbour == -1){
                         leapTarget = -1;
                         leapStart = -1;
                         return super.act(enemyInFOV, justAlerted);
                     }
+                }
 
-                    // If a Char is present in leap target find an adjacent free space to move after.
-                    Char leapTargetChar = Char.findChar(leapTarget);
-                    int validNeighbour = -1;
+                if (enemy == Dungeon.hero &&
+                        (Dungeon.level.heroFOV[leapTarget] ||
+                        ( validNeighbour == -1 || Dungeon.level.heroFOV[validNeighbour] ) ||
+                        Dungeon.level.heroFOV[pos])){
+                    Dungeon.hero.interrupt();
+                }
 
-                    if (leapTargetChar != null) {
-                        // Leap does not cost time, but, if a Char is present in leap target, we attack it immediately after, so spend an action here.
-                        spend(TICK);
+                final int cellToOccupy = leapTargetChar != null ? validNeighbour : leapTarget;
+                final int finalLeapTarget = leapTarget;
+                leapTarget = -1;
+                leapStart = -1;
 
-                        for (int n : PathFinder.NEIGHBOURS8) {
-                            int nPos = leapTarget + n;
-                            if (canOccupyCell(nPos)){
-                                validNeighbour = nPos;
-                                break;
+                if (sprite.visible || Dungeon.hero.fieldOfView[finalLeapTarget]){
+                    Sample.INSTANCE.play(Assets.Sounds.MISS);
+                    sprite.jump(pos, finalLeapTarget, 5, 0.3f, new Callback() {
+                        @Override
+                        public void call() {
+                            if ( leapTargetChar != null ) {
+                                attack(leapTargetChar, 1, 0, 1);
+                                Actor.add(new Pushing(StrongSpinner.this, finalLeapTarget, cellToOccupy));
                             }
+                            occupyCell(cellToOccupy);
+                            next();
                         }
-
-                        // Can't leap.
-                        if (validNeighbour == -1){
-                            leapTarget = -1;
-                            leapStart = -1;
-                            return super.act(enemyInFOV, justAlerted);
-                        }
+                    });
+                    return false;
+                } else {
+                    if ( leapTargetChar != null ) {
+                        attack(leapTargetChar, 1, 0, 1);
                     }
-
-                    final int cellToOccupy = leapTargetChar != null ? validNeighbour : leapTarget;
-                    if (enemy == Dungeon.hero &&
-                            (Dungeon.level.heroFOV[leapTarget] ||
-                            Dungeon.level.heroFOV[validNeighbour] ||
-                            Dungeon.level.heroFOV[pos])){
-                        Dungeon.hero.interrupt();
-                    }
-
-                    if (sprite.visible || Dungeon.hero.fieldOfView[leapTarget]){
-                        Sample.INSTANCE.play(Assets.Sounds.MISS);
-                        sprite.jump(pos, leapTarget, 5, 0.3f, new Callback() {
-                            @Override
-                            public void call() {
-                                if ( leapTargetChar != null ) {
-                                    attack(leapTargetChar, 1, 0, 1);
-                                    Actor.add(new Pushing(StrongSpinner.this, leapTarget, cellToOccupy));
-                                }
-                                occupyCell(cellToOccupy);
-                                leapTarget = -1;
-                                leapStart = -1;
-                                next();
-                            }
-                        });
-                        return false;
-
-                    } else {
-                        if ( leapTargetChar != null ) {
-                            attack(leapTargetChar, 1, 0, 1);
-                        }
-                        occupyCell(cellToOccupy);
-                        leapTarget = -1;
-                        leapStart = -1;
-                        return true;
-                    }
-
+                    occupyCell(cellToOccupy);
+                    return true;
                 }
             }
-            leapTarget = -1;
+
             return super.act(enemyInFOV, justAlerted);
         }
     }
