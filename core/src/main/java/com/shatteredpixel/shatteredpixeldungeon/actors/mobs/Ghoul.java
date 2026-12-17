@@ -100,7 +100,12 @@ public class Ghoul extends Mob {
 		partnerID = bundle.getInt( PARTNER_ID );
 		timesDowned = bundle.getInt( TIMES_DOWNED );
 	}
-	
+
+    // Mainly used in StrongGhoul
+    protected Ghoul createGhoul(){
+        return new Ghoul();
+    }
+
 	@Override
 	protected boolean act() {
 		//create a child
@@ -118,7 +123,7 @@ public class Ghoul extends Mob {
 			}
 			
 			if (!candidates.isEmpty()){
-				Ghoul child = new Ghoul();
+				Ghoul child = createGhoul();
 				child.partnerID = this.id();
 				this.partnerID = child.id();
 				if (state != SLEEPING) {
