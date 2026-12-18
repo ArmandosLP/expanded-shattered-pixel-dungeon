@@ -65,7 +65,6 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndJournal;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
 import com.watabou.gltextures.TextureCache;
-import com.watabou.glwrap.Blending;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
@@ -73,8 +72,6 @@ import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
-import com.watabou.noosa.NoosaScript;
-import com.watabou.noosa.NoosaScriptNoLighting;
 import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -86,10 +83,13 @@ import java.util.ArrayList;
 
 public class AlchemyScene extends PixelScene {
 
-	//max of 3 inputs, and 3 potential recipe outputs
-	private static final InputButton[] inputs = new InputButton[3];
-	private static final CombineButton[] combines = new CombineButton[3];
-	private static final OutputSlot[] outputs = new OutputSlot[3];
+	//max of 3 inputs, and 4 potential recipe outputs (currently only 3 outputs are ever used)
+	private static final int MAX_INPUTS = 3;
+	private static final int MAX_OUTPUTS = 4;
+
+	private static final InputButton[] inputs = new InputButton[MAX_INPUTS];
+	private static final CombineButton[] combines = new CombineButton[MAX_OUTPUTS];
+	private static final OutputSlot[] outputs = new OutputSlot[MAX_OUTPUTS];
 
 	private IconButton cancel;
 	private IconButton repeat;
@@ -126,23 +126,7 @@ public class AlchemyScene extends PixelScene {
 		int h = Camera.main.height;
 		RectF insets = getCommonInsets();
 
-		water = new SkinnedBlock(
-				w, h,
-				Dungeon.level.waterTex() ){
-			
-			@Override
-			protected NoosaScript script() {
-				return NoosaScriptNoLighting.get();
-			}
-			
-			@Override
-			public void draw() {
-				//water has no alpha component, this improves performance
-				Blending.disable();
-				super.draw();
-				Blending.enable();
-			}
-		};
+		water = new SkinnedBlock(w, h, Dungeon.level.waterTex() );
 		water.autoAdjust = true;
 		add(water);
 		
@@ -382,7 +366,7 @@ public class AlchemyScene extends PixelScene {
 		lastIngredients.clear();
 		lastRecipe = null;
 
-		for (int i = 0; i < inputs.length; i++){
+		for (int i = 0; i < combines.length; i++){
 			combines[i] = new CombineButton(i);
 			combines[i].enable(false);
 
@@ -632,9 +616,15 @@ public class AlchemyScene extends PixelScene {
 		}
 
 		//positions active buttons
-		float gap = recipes.size() == 2 ? 6 : 2;
+		float gap = 6;
+		if (recipes.size() >= 3){
+			gap -= 4;
+			if (recipes.size() >= 4){
+				gap -= 4;
+			}
+		}
 
-		float height = inputs[2].bottom() - inputs[0].top();
+		float height = inputs[inputs.length-1].bottom() - inputs[0].top();
 		height -= recipes.size()*BTN_SIZE + (recipes.size()-1)*gap;
 		float top = inputs[0].top() + height/2;
 
@@ -1021,12 +1011,14 @@ public class AlchemyScene extends PixelScene {
 				@Override
 				//only the first empty button accepts key input
 				public GameAction keyAction() {
-					for (InputButton i : inputs){
-						if (i.item == null || i.item instanceof WndBag.Placeholder) {
-							if (i == InputButton.this) {
-								return SPDAction.INVENTORY;
-							} else {
-								return super.keyAction();
+					synchronized (inputs) {
+						for (InputButton i : inputs) {
+							if (i != null && (i.item == null || i.item instanceof WndBag.Placeholder)) {
+								if (i == InputButton.this) {
+									return SPDAction.INVENTORY;
+								} else {
+									return super.keyAction();
+								}
 							}
 						}
 					}

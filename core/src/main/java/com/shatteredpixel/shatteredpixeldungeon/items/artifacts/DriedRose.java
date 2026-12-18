@@ -48,7 +48,6 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShaftParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfPsionicBlast;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -74,6 +73,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndQuest;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
+import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -210,6 +210,10 @@ public class DriedRose extends Artifact {
 				findGhost();
 			}
 			if (ghost != null && ghost != Stasis.getStasisAlly()){
+				//pan to ghost if it isn't on screen
+				if (!ghost.sprite.isVisible()){
+					Camera.main.panFollow(ghost.sprite, 5f);
+				}
 				GameScene.selectCell(ghostDirector);
 			}
 			
@@ -415,7 +419,7 @@ public class DriedRose extends Artifact {
 				
 				//heals to full over 500 turns
 				if (ghost.HP < ghost.HT && Regeneration.regenOn()) {
-					partialCharge += (ghost.HT / 500f) * RingOfEnergy.artifactChargeMultiplier(target);
+					partialCharge += (ghost.HT / 500f) * rechargeSpeedMultiplier(target);
 					updateQuickslot();
 					
 					while (partialCharge > 1) {
@@ -437,7 +441,7 @@ public class DriedRose extends Artifact {
 					&& target.buff(MagicImmune.class) == null
 					&& Regeneration.regenOn()) {
 				//500 turns to a full charge
-				partialCharge += (1/5f * RingOfEnergy.artifactChargeMultiplier(target));
+				partialCharge += (1/5f * rechargeSpeedMultiplier(target));
 				while (partialCharge > 1){
 					charge++;
 					partialCharge--;
@@ -474,6 +478,11 @@ public class DriedRose extends Artifact {
 		
 		@Override
 		public void onSelect(Integer cell) {
+			//pan back to the hero if we panned to the ghost
+			if (Camera.main.followTarget() == ghost.sprite) {
+				Camera.main.panFollow(Dungeon.hero.sprite, 5f);
+			}
+
 			if (cell == null) return;
 			
 			Sample.INSTANCE.play( Assets.Sounds.GHOST );
@@ -601,10 +610,6 @@ public class DriedRose extends Artifact {
 		public Weapon weapon(){
 			if (rose != null)   return rose.weapon;
 			else                return null;
-		}
-
-		public void clearWeapon(){
-			if (rose != null) rose.weapon = null;
 		}
 
 		public Armor armor(){

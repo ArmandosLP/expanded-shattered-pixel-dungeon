@@ -78,6 +78,8 @@ public class Food extends Item {
 			Catalog.countUse(getClass());
 			
 			satisfy(hero);
+			Talent.onFoodEaten(hero, energy, this);
+			onEatFX(hero);
 			GLog.i( Messages.get(this, "eat_msg") );
 			
 			hero.sprite.operate( hero.pos );
@@ -86,8 +88,6 @@ public class Food extends Item {
 			eatSFX();
 			
 			hero.spend( eatingTime() );
-
-			Talent.onFoodEaten(hero, energy, this);
 			
 			Statistics.foodEaten++;
 			Badges.validateFoodEaten();
@@ -128,6 +128,10 @@ public class Food extends Item {
 
         SwarmPoison sp = hero.buff(SwarmPoison.class);
         if (sp != null) {sp.processFood(this);}
+	}
+
+	protected void onEatFX(Hero hero){
+		//do nothing by default
 	}
 	
 	@Override
