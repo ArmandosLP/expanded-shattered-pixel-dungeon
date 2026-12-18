@@ -43,17 +43,23 @@ public class Vitality extends Armor.Glyph {
 	public int proc(Armor armor, Char attacker, Char defender, int damage) {
         int level = Math.max( 0, armor.buffedLvl() );
 
-        // lvl 0 - 10%
-        // lvl 1 - 18%
-        // lvl 2 - 25%
-        float procChance = (level+1f)/(level+10f) * procChanceMultiplier(defender);
+        // lvl 0 - 7%
+        // lvl 1 - 15%
+        // lvl 2 - 21%
+        // lvl 3 - 26%
+        float procChance = (level+1f)/(level+12f) * procChanceMultiplier(defender);
         if (Random.Float() < procChance) {
             Sample.INSTANCE.play(Assets.Sounds.DRINK, 1, Random.Float(1.8f, 2f));
             Sample.INSTANCE.play(Assets.Sounds.BADGE, 0.5f, Random.Float(0.8f, 1f));
             defender.sprite.emitter().burst(BloodParticle.BURST, 8);
 
-            float powerMulti = Math.max(1f, procChance);
-            Buff.affect(defender, RetainedVitality.class).extend( (int) (Math.max(damage, 1) / 2 * powerMulti) );
+            // Max retained vitality
+            // lvl 0 - 7 hp
+            // lvl 1 - 15 hp
+            // lvl 2 - 21 hp
+            // lvl 3 - 26 hp
+            float heal = Math.min(damage, procChance * 100);
+            Buff.affect(defender, RetainedVitality.class).extend( (int) (Math.max(heal, 1) / 2) );
         }
 
 		return damage;
