@@ -31,12 +31,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
-import com.shatteredpixel.shatteredpixeldungeon.expanded.items.trinkets.WoodenSpoon;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.sprites.StrongMonkSprite;
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
@@ -46,82 +42,19 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
-import com.watabou.utils.Random;
-import com.watabou.utils.Reflection;
 
-public class StrongMonk extends Mob {
+public class StrongMonk extends Monk {
 
-    private float energy = 0f;
+    private float dragonKickCooldown = 0;
+    private float dashCooldown = 0;
 
 	{
 		spriteClass = StrongMonkSprite.class;
-
-        HP = HT = 70;
-        defenseSkill = 30;
-		
-		EXP = 11;
-		maxLvl = 21;
-		
-		loot = Food.class;
-		lootChance = 0.083f;
-
-		properties.add(Property.UNDEAD);
-
         HUNTING = new StrongMonk.Hunting();
-        energy = 10f; // Start with max energy
 	}
-
-    private static final float FOCUS_COST = 6f;
-    private static final float DASH_COST = 8f;
-    private static final float KICK_COST = 4f;
-    private static final float MAX_ENERGY = 10f;
-
     private static final int DASH_RANGE = 4;
     private static final int MIN_DISTANCE_FOR_DASH = 3;
     private static final int KICK_POWER = 4;
-
-    public void addEnergy(float amount){
-        energy += amount;
-        if (energy > MAX_ENERGY){ energy = MAX_ENERGY; }
-    }
-
-    public void spendEnergy(float amount){
-        energy -= amount;
-        if (energy < 0){ energy = 0; }
-    }
-
-	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 12, 25 );
-	}
-	
-	@Override
-	public int attackSkill( Char target ) {
-		return 30;
-	}
-	
-	@Override
-	public float attackDelay() {
-		return super.attackDelay()*0.5f;
-	}
-	
-	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 2);
-	}
-
-    @Override
-    public void rollToDropLoot() {
-        Imp.Quest.oldProcess( this );
-
-        super.rollToDropLoot();
-    }
-
-    private void focus(){
-        if (buff(Monk.Focus.class) != null || energy < FOCUS_COST || state != HUNTING) { return; }
-        spendEnergy(FOCUS_COST);
-        Buff.affect( this, Monk.Focus.class );
-    }
 
     private void kick(Char enemy){
         //trace a ballistica to our target (which will also extend past them)
@@ -130,14 +63,14 @@ public class StrongMonk extends Mob {
         trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
 
         int oldPos = enemy.pos;
-        if (attack(enemy, trajectory.dist > 0 ? 1.5f : 1f , 0, 1f)){
+        if (attack(enemy, 1.5f, 0, 2.5f)){
             Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
             if ( oldPos != enemy.pos || !enemy.isActive() || trajectory.dist <= 0 ){ return; }
 
             WandOfBlastWave.throwChar(enemy, trajectory, KICK_POWER, true, false, Monk.class);
-            Buff.affect(enemy, Paralysis.class, 1);
+            Buff.affect(enemy, Paralysis.class, 2);
 
-            // Maintain aggro after kick Wand Of Blast Wave Pushing
+            // Maintain aggro after kick (WandOfBlastWave.throwChar() Pushing actor)
             Actor afterKickAgro = new Actor() {
                 { actPriority = VFX_PRIO; }
                 @Override
@@ -152,22 +85,31 @@ public class StrongMonk extends Mob {
     }
 
     @Override
-    protected boolean doAttack( Char enemy ) {
-        if (energy < KICK_COST) { return super.doAttack(enemy); }
+    public void move(int step, boolean travelling) {
+        if (travelling) dashCooldown -= 0.5f;
+        super.move(step, travelling);
+    }
 
+    @Override
+    protected boolean doAttack( Char enemy ) {
+        if (dragonKickCooldown > 0) {
+            return super.doAttack(enemy);
+        }
+
+        // Cant dragon kick if the enemy has their back covered
         Ballistica ballistica = new Ballistica(pos, enemy.pos, Ballistica.STOP_TARGET);
         int charBack = ballistica.path.get(ballistica.dist + 1);
-        // Do not kick if the enemy has their back covered
         if (Dungeon.level.solid[charBack] || Actor.findChar(charBack) != null){
             return super.doAttack(enemy);
         }
 
         spend(TICK);
-        spendEnergy(KICK_COST);
+        dragonKickCooldown = 6;
         Invisibility.dispel(this);
 
         if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
 
+            // We use Duelist, Monk subclass, DragonKick name because it is the "same" combat technique.
             sprite.showStatus(CharSprite.POSITIVE, Messages.titleCase( Messages.get( MonkEnergy.MonkAbility.DragonKick.class, "name" ) ));
 
             ((StrongMonkSprite) sprite).dragonKick(enemy.pos, new Callback() {
@@ -184,50 +126,12 @@ public class StrongMonk extends Mob {
         }
     }
 
-	@Override
-	protected boolean act() {
-        // Skill priority Kick -> Focus -> Dash
-        // Kicks priority over focus comes from (KICK_COST < FOCUS_COST)
-        boolean act = super.act();
-        focus();
-        return act;
-	}
-
-	@Override
-	protected void spend( float time ) {
-        addEnergy(time);
-        super.spend( time );
-	}
-
-	@Override
-	public void move( int step, boolean travelling) {
-        // Extra energy if moving, makes kite way harder
-        if (travelling) addEnergy(0.67f);
-        super.move( step, travelling);
-	}
-
     @Override
-	public int defenseSkill( Char enemy ) {
-		if (buff(Monk.Focus.class) != null && paralysed == 0 && state != SLEEPING){
-            spendEnergy(MAX_ENERGY); // Avoids using focus immediately after losing it
-			return INFINITE_EVASION;
-		}
-		return super.defenseSkill( enemy );
-	}
-	
-	@Override
-	public String defenseVerb() {
-		Monk.Focus f = buff(Monk.Focus.class);
-		if (f == null) {
-			return super.defenseVerb();
-		} else {
-			f.detach();
-			if (sprite != null && sprite.visible) {
-				Sample.INSTANCE.play(Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
-			}
-			return Messages.get(Monk.class, "parried");
-		}
-	}
+    protected void spend( float time ) {
+        dragonKickCooldown -= time;
+        dashCooldown -= time;
+        super.spend( time );
+    }
 
     private void occupyCell(int cell){
         if (Dungeon.level.map[pos] == Terrain.OPEN_DOOR) { Door.leave( pos ); }
@@ -240,13 +144,7 @@ public class StrongMonk extends Mob {
         public boolean act( boolean enemyInFOV, boolean justAlerted ) {
             enemySeen = enemyInFOV;
 
-            if (energy < DASH_COST ||
-                    rooted ||
-                    !enemyInFOV ||
-                    isCharmedBy( enemy ) ||
-                    canAttack( enemy ) ||
-                    distance(enemy) < MIN_DISTANCE_FOR_DASH)
-            {
+            if (dashCooldown > 0 || rooted || !enemySeen || canAttack( enemy ) || MIN_DISTANCE_FOR_DASH >= distance(enemy)) {
                 return super.act( enemyInFOV, justAlerted );
             }
 
@@ -257,36 +155,40 @@ public class StrongMonk extends Mob {
             for (int pathCell : dash.subPath(1, DASH_RANGE)){
                 if (Dungeon.level.pit[pathCell]) return super.act( enemyInFOV, justAlerted );
 
-                if (!Dungeon.level.solid[pathCell] && Actor.findChar(pathCell) == null && Dungeon.level.openSpace[pathCell]){
+                if (!Dungeon.level.solid[pathCell] &&
+                        Actor.findChar(pathCell) == null &&
+                        (!Char.hasProp(StrongMonk.this, Property.LARGE) || Dungeon.level.openSpace[pathCell])
+                ){
                     dashPos = pathCell;
                 }else{
                     break;
                 }
             }
 
+            // Don't do 1 cell dashes
             if (dashPos == -1 || Dungeon.level.distance(pos, dashPos) <= 1) return super.act( enemyInFOV, justAlerted );
 
-            spendEnergy(DASH_COST);
+            dashCooldown = 8;
 
-            final int dashPosFinal = dashPos;
-            if (sprite.visible || Dungeon.hero.fieldOfView[dashPosFinal]){
+            final int finalDashPos = dashPos;
+            if (sprite.visible || Dungeon.hero.fieldOfView[finalDashPos]){
+
                 Sample.INSTANCE.play(Assets.Sounds.MISS);
-                sprite.emitter().start(Speck.factory(Speck.JET), 0.01f, Math.round(4 + 2*Dungeon.level.trueDistance(pos, dashPosFinal)));
-
+                sprite.emitter().start(Speck.factory(Speck.JET), 0.01f, Math.round(4 + 2*Dungeon.level.trueDistance(pos, finalDashPos)));
                 sprite.showStatus(CharSprite.POSITIVE, Messages.titleCase( Messages.get( MonkEnergy.MonkAbility.Dash.class, "name" ) ));
 
-                sprite.jump(pos, dashPosFinal, 0, 0.1f, new Callback() {
+                sprite.jump(pos, finalDashPos, 0, 0.1f, new Callback() {
                     @Override
                     public void call() {
-                        occupyCell(dashPosFinal);
-                        if ( enemy == Dungeon.hero ) { Dungeon.hero.interrupt(); }
                         next();
                     }
                 });
+                if ( enemy == Dungeon.hero ) { Dungeon.hero.interrupt(); }
+                occupyCell(finalDashPos);
                 spend( TICK );
                 return false;
             } else {
-                occupyCell(dashPosFinal);
+                occupyCell(finalDashPos);
                 spend( TICK );
                 return true;
             }
@@ -294,52 +196,25 @@ public class StrongMonk extends Mob {
     }
 
     @Override
-    public String name() {
-        return Messages.get(Monk.class, "name");
-    }
-
-    @Override
     public String description() {
-        return Messages.get(Monk.class, "desc") + "\n\n" + Messages.get(this, "talent");
+        return super.description() + "\n\n" + Messages.get(this, "talent");
     }
 
-    private static final String ENERGY = "energy";
+    private static final String DRAGON_KICK_COOLDOWN = "dragon_kick_cooldown";
+    private static final String DASH_COOLDOWN = "dash_cooldown";
 
     @Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
-		bundle.put( ENERGY,  energy);
+		bundle.put(DRAGON_KICK_COOLDOWN, dragonKickCooldown);
+        bundle.put(DASH_COOLDOWN, dashCooldown);
 	}
 	
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
-		energy = bundle.getInt( ENERGY );
+		dragonKickCooldown = bundle.getFloat( DRAGON_KICK_COOLDOWN );
+        dashCooldown = bundle.getFloat( DASH_COOLDOWN );
 	}
-	
-//	public static class Focus extends Buff {
-//
-//		{
-//			type = buffType.POSITIVE;
-//			announced = true;
-//		}
-//
-//        public String name() {
-//            return Messages.get(Monk.Focus.class, "name");
-//        }
-//
-//        public String desc(){
-//            return Messages.get(Monk.Focus.class, "desc");
-//        }
-//
-//		@Override
-//		public int icon() {
-//			return BuffIndicator.MIND_VISION;
-//		}
-//
-//		@Override
-//		public void tintIcon(Image icon) {
-//			icon.hardlight(0.25f, 1.5f, 1f);
-//		}
-//	}
+
 }
