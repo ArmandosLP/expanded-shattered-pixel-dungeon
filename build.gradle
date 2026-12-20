@@ -4,7 +4,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.4.1'
+        classpath 'com.android.tools.build:gradle:9.2.1'
     }
 }
 
@@ -13,7 +13,7 @@ allprojects {
     ext {
         appName = 'Shattered Pixel Dungeon +'
         appPackageName = 'com.armandos.expandedshatteredpixeldungeon'
-        appDevEmail = 'Evan@ShatteredPixel.com'
+        appDevEmail = 'https://discord.gg/vdrCRC7pHE'
 
         //Full releases gets +2 on version code, needed for an F-Droid quirk
         appVersionCode = 938

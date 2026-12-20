@@ -136,6 +136,11 @@ public class HighGrass {
 					&& Random.Int(3) != 0){
 				naturalismLevel = -1;
 			}
+
+			// ExpandedChallenges.STRONGER_MOBS snakes do not tumble high grass so they don't generate loot eather
+			if (ch instanceof StrongSnake) {
+				naturalismLevel = -1;
+			}
 			
 			if (naturalismLevel >= 0) {
 				// Seed, scales from 1/25 to 1/9

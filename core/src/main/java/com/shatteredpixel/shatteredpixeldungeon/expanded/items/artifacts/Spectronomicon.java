@@ -308,7 +308,7 @@ public class Spectronomicon extends Artifact {
                     && Regeneration.regenOn()) {
                 //90 turns to charge at full, 60 turns to charge at 0/6
                 float chargeGain = 1 / (90f - (chargeCap - charge)*5f);
-                chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
+                chargeGain *= rechargeSpeedMultiplier(target);
                 partialCharge += chargeGain;
 
                 while (partialCharge >= 1) {

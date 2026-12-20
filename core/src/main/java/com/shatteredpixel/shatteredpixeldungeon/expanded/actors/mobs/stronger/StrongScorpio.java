@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TargetActTriggerBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Scorpio;
 import com.shatteredpixel.shatteredpixeldungeon.expanded.actors.blobs.PoisonousSpikes;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -51,7 +52,7 @@ public class StrongScorpio extends Scorpio {
         Ballistica b = new Ballistica(pos, enemy.pos, Ballistica.PROJECTILE);
         if (b.path != null && b.path.size() > 1 && !Dungeon.level.solid[b.path.get(1)]){
             applyWebToCell(b.path.get(1));
-            if ( enemy.pos == b.path.get(1) ) Buff.append(enemy, SpikeTrigger.class).setup();
+            if ( enemy.pos == b.path.get(1) ) Buff.append(enemy, SpikeTrigger.class);
         }
 
         return result;
@@ -62,46 +63,48 @@ public class StrongScorpio extends Scorpio {
         return super.description() + "\n\n" + Messages.get(this, "talent");
     }
 
-    // Talented Scorpio can generate spikes above a char when attacked, this buff is used to trigger the spike hit after 1 turn.
-    public static class SpikeTrigger extends Buff{
-
-        {
-            actPriority = MOB_PRIO - 1;
-        }
+    public static class SpikeTrigger extends TargetActTriggerBuff {
 
         private int attachPos = -1;
+        private boolean defProcTrigger = true;
 
-        public void setup(){
+        @Override
+        public boolean attachTo(Char target) {
             attachPos = target.pos;
-            // FIXME This dose not work pretty well with fast chars.
-            //  The reason why it is done in this way is because we want to add the buff from the Scorpio defenseProc(),
-            //  which is problematic because the attacker doesn't spends action until defense Proc does not return.
-            //  This will be fixed when a trigger/timer buff class is added in the next updated.
-            spend(target.cooldown() + TICK);
+            return super.attachTo(target);
         }
 
         @Override
-        public boolean act() {
-            if (target.pos == attachPos && Blob.volumeAt(attachPos, PoisonousSpikes.class) > 0){
+        public void onTargetAct() {
+            // Ignore the first activation because this buff is affected to an attacker inside a mob defenseProc
+            // Without this it will instantly trigger after the defenseProc return
+            if (defProcTrigger) {
+                defProcTrigger = false;
+                return;
+            }
+            super.onTargetAct();
+
+            if (target.pos == attachPos && Blob.volumeAt(attachPos, PoisonousSpikes.class) > 0) {
                 PoisonousSpikes.affectChar(target);
                 Dungeon.level.blobs.get(PoisonousSpikes.class).clear(attachPos);
             }
-            detach();
-            return true;
         }
 
         private static final String ATTACH_POS = "attach_pos";
+        private static final String DEF_PROC_TRIGGER = "def_proc_trigger";
 
         @Override
         public void storeInBundle(Bundle bundle) {
             super.storeInBundle(bundle);
             bundle.put(ATTACH_POS, attachPos);
+            bundle.put(DEF_PROC_TRIGGER, defProcTrigger);
         }
 
         @Override
         public void restoreFromBundle(Bundle bundle) {
             super.restoreFromBundle(bundle);
             attachPos = bundle.getInt(ATTACH_POS);
+            defProcTrigger = bundle.getBoolean(DEF_PROC_TRIGGER);
         }
     }
 

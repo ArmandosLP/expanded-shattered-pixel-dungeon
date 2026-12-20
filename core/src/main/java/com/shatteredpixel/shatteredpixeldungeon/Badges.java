@@ -150,9 +150,9 @@ public class Badges {
 		RESEARCHER_2                ( 55, BadgeType.JOURNAL ),
 		GAMES_PLAYED_2              ( 56, BadgeType.GLOBAL ),
 		HIGH_SCORE_2                ( 57 ),
-        JUST_A_PIECE                ( 144 ), // Expanded mod
-        SOUL_PACT                   ( 152 ), // Expanded mod
-//        TOXIC_RELATIONSHIP          ( 153 ), // Expanded mod
+        JUST_A_PIECE                ( CUST + 8 ),
+        SOUL_PACT                   ( CUST + 16 ),
+//        TOXIC_RELATIONSHIP          ( CUST + 17 ), // Discarded for now.
 		ENEMY_HAZARDS               ( 64 ),
 		PIRANHAS                    ( 65 ),
 		GRIM_WEAPON                 ( 66 ),
@@ -219,7 +219,7 @@ public class Badges {
 		CHAMPION_1                  ( 111 ),
 
 		//diamond
-        APOTHEOSIS                  ( 168 ), // Expanded mod
+        APOTHEOSIS                  ( CUST + 32 ), // Expanded mod
 		PACIFIST_ASCENT             ( 120 ),
 		TAKING_THE_MICK             ( 121 ), //This might be the most obscure game reference I've made
 		BOSS_CHALLENGE_5            ( 122 ),

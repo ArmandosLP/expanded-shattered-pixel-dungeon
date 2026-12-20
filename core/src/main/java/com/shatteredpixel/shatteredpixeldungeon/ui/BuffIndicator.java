@@ -45,32 +45,6 @@ import java.util.LinkedHashMap;
 
 public class BuffIndicator extends Component {
 
-    // ----------------------------------- EXPANDED CONTENT ----------------------------------- //
-
-    public static final int MAGIC_COUNTER = 106;
-    public static final int DEMONIC_FIRE = 107;
-    public static final int OVERCHARGE = 108;
-    public static final int RETAINED_VITALITY = 109;
-    public static final int WILLING_SACRIFICE = 110;
-    public static final int STICKY = 111;
-    public static final int RED_SHAMAN_BLESSING = 112;
-    public static final int BLUE_SHAMAN_BLESSING = 113;
-    public static final int PURPLE_SHAMAN_BLESSING = 114;
-    public static final int SWARM_POISON_1 = 118;
-    public static final int SWARM_POISON_2 = 117;
-    public static final int SWARM_POISON_3 = 116;
-    public static final int SWARM_POISON_4 = 115;
-    public static final int FEROCITY = 119;
-    public static final int FRENZY = 120;
-    public static final int RYE_CARBOHYDRATE_RUSH = 121;
-    public static final int WHEAT_CARBOHYDRATE_RUSH = 122;
-    public static final int COMBO_WELL_FED = 123;
-    public static final int BRY_WELL_FED = 124;
-    public static final int HUNTER_WELL_FED = 125;
-    public static final int BLOOD_PACT = 126;
-
-    // ----------------------------------- EXPANDED CONTENT ----------------------------------- //
-
 	//transparent icon
 	public static final int NONE    = 127;
 
@@ -81,6 +55,30 @@ public class BuffIndicator extends Component {
 	 * instead of ones in Assets.Interface. This makes it easier for other devs to add new buff icons
 	 * to Shattered without having to mess with the base icons file, and manage upstream changes
 	 ***********************/
+
+    // ----------------------------------- EXPANDED CONTENT ----------------------------------- //
+    public static final int SOUL_PACT               = CUST + 0;
+    public static final int COMBO_WELL_FED          = CUST + 1;
+    public static final int BRY_WELL_FED            = CUST + 2;
+    public static final int HUNTER_WELL_FED         = CUST + 3;
+    public static final int RYE_CARBOHYDRATE_RUSH   = CUST + 4;
+    public static final int WHEAT_CARBOHYDRATE_RUSH = CUST + 5;
+    public static final int FEROCITY                = CUST + 6;
+    public static final int FRENZY                  = CUST + 7;
+    public static final int SWARM_POISON_1          = CUST + 8;
+    public static final int SWARM_POISON_2          = CUST + 9;
+    public static final int SWARM_POISON_3          = CUST + 10;
+    public static final int SWARM_POISON_4          = CUST + 11;
+    public static final int RED_SHAMAN_BLESSING     = CUST + 12;
+    public static final int BLUE_SHAMAN_BLESSING    = CUST + 13;
+    public static final int PURPLE_SHAMAN_BLESSING  = CUST + 14;
+    public static final int STICKY                  = CUST + 15;
+    public static final int MAGIC_COUNTER           = CUST + 16;
+    public static final int OVERCHARGE              = CUST + 17;
+    public static final int WILLING_SACRIFICE       = CUST + 18;
+    public static final int DEMONIC_FIRE            = CUST + 19;
+    public static final int RETAINED_VITALITY       = CUST + 20;
+    // ----------------------------------- EXPANDED CONTENT ----------------------------------- //
 
 	//FIXME this is becoming a mess, should do a big cleaning pass on all of these
 	//and think about tinting options

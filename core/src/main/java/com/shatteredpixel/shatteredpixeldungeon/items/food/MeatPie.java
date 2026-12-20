@@ -110,7 +110,7 @@ public class MeatPie extends Food {
         public static class PieHolder extends Item {
 
             {
-                image = ItemSpriteSheet.PIE_PLACEHOLDERS;
+                image = ItemSpriteSheet.MISC_PIE;
             }
 
             @Override

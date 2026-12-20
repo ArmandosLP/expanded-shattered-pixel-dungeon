@@ -87,97 +87,6 @@ public class ItemSpriteSheet {
 		}
 	}
 
-    // ----------------------------------- EXPANDED CONTENT ----------------------------------- //
-    public static final int XP_PLACEHOLDERS = xy(1, 34);   //18 slots
-    public static final int PIE_PLACEHOLDERS = XP_PLACEHOLDERS + 1;
-
-    static{
-        assignItemRect(XP_PLACEHOLDERS,      8, 13);
-        assignItemRect(PIE_PLACEHOLDERS,    16, 11);
-    }
-
-    // ---- WEAPONS --- //
-    private static final int XP_WEP   = xy(1, 37);   //18 slots
-    public static final int MORNING_STAR    = XP_WEP + 0;
-    public static final int CLAYMORE        = XP_WEP + 1;
-    public static final int HALBERD        = XP_WEP + 2;
-    public static final int SLUNGSHOT       = XP_WEP + 3;
-
-    static{
-        assignItemRect(MORNING_STAR,    15, 15);
-        assignItemRect(CLAYMORE,        16, 16);
-        assignItemRect(HALBERD,         15, 16);
-        assignItemRect(SLUNGSHOT,       15, 16);
-    }
-
-    // ---- ARTIFACTS --- //
-    private static final int XP_ARTIFACTS     = xy(1, 39);  //32 slots
-    public static final int SPECTERNOMICON    = XP_ARTIFACTS+0;
-
-    static{
-        assignItemRect(SPECTERNOMICON,     13, 16);
-    }
-
-    // ---- TRINKETS --- //
-    private static final int XP_TRINKETS   = xy(1, 35);
-    public static final int LUCKY_COIN      = XP_TRINKETS+0;
-    public static final int WOODEN_SPOON    = XP_TRINKETS+1;
-
-    static{
-        assignItemRect(LUCKY_COIN,      13, 13);
-        assignItemRect(WOODEN_SPOON,    14, 14);
-    }
-
-    // ---- ICONS --- //
-    public static final int PACT_ICON = xy(1,41);
-
-    static{
-        assignItemRect(PACT_ICON,      9, 13);
-    }
-
-    // ---- MISC --- //
-    public static final int GOLDEN_RATION = xy(1,40);   //18 slots
-
-    static {
-        assignItemRect(GOLDEN_RATION, 16, 12);
-    }
-
-    // ---- FOOD --- //
-    private static final int XP_FOOD   = xy(1, 36);
-    public static final int PASTA           = XP_FOOD + 0;
-    public static final int GRUEL           = XP_FOOD + 1;
-
-    public static final int RIBS            = XP_FOOD + 2;
-    public static final int DRIED_MEAT      = XP_FOOD + 3;
-
-    public static final int WHEAT_BREAD     = XP_FOOD + 4;
-    public static final int RYE_BREAD       = XP_FOOD + 5;
-
-    public static final int HONEY           = XP_FOOD + 6;
-    public static final int BUN             = XP_FOOD + 7;
-
-    public static final int HUNTER_SANDWICH = XP_FOOD + 8;
-    public static final int BRYMLENT_TART   = XP_FOOD + 9;
-
-    public static final int GOLDEN_BERRY    = XP_FOOD + 10;
-    public static final int SURVIVAL_RATION = XP_FOOD + 11;
-
-    static{
-        assignItemRect(PASTA,          16, 15);
-        assignItemRect(GRUEL,          16, 15);
-        assignItemRect(RIBS,           15, 14);
-        assignItemRect(DRIED_MEAT,     13, 9);
-        assignItemRect(WHEAT_BREAD,    16, 11);
-        assignItemRect(RYE_BREAD,      16, 10);
-        assignItemRect(HONEY,          12, 14);
-        assignItemRect(BUN,            14, 12);
-        assignItemRect(HUNTER_SANDWICH,15, 10);
-        assignItemRect(BRYMLENT_TART,  16, 11);
-        assignItemRect(GOLDEN_BERRY,    9, 11);
-        assignItemRect(SURVIVAL_RATION,14, 12);
-    }
-    // ----------------------------------- EXPANDED CONTENT ----------------------------------- //
-
 	private static final int PLACEHOLDERS   =                               xy(1, 1);   //18 slots
 	//SOMETHING is the default item sprite at position 0. May show up ingame if there are bugs.
 	public static final int SOMETHING       = PLACEHOLDERS+0;
@@ -959,6 +868,84 @@ public class ItemSpriteSheet {
 	 *     assignItemRect(NEW_ITEM,  10, 10);
 	 * }
 	 ***********************/
+
+    // ----------------------------------- EXPANDED CONTENT ----------------------------------- //
+
+    // ---- MISCELLANEOUS --- //
+    public static final int MISCELLANEOUS = CUSTOM_THRESHOLD; // 0 -> 31
+    public static final int MISC_PIE      = MISCELLANEOUS + 0;
+    public static final int GOLDEN_RATION = MISCELLANEOUS + 1;
+    public static final int PACT_ICON     = MISCELLANEOUS + 2;
+
+    static{
+        assignItemRect(MISC_PIE,      16, 11);
+        assignItemRect(GOLDEN_RATION, 16, 12);
+        assignItemRect(PACT_ICON,      9, 13);
+    }
+
+    // ---- WEAPONS --- //
+    private static final int XP_WEP       = CUST + 32; // 32 -> 63
+    public static final int MORNING_STAR  = XP_WEP + 0;
+    public static final int CLAYMORE      = XP_WEP + 1;
+    public static final int HALBERD       = XP_WEP + 2;
+    public static final int SLUNGSHOT     = XP_WEP + 3;
+
+    static{
+        assignItemRect(MORNING_STAR,    15, 15);
+        assignItemRect(CLAYMORE,        16, 16);
+        assignItemRect(HALBERD,         15, 16);
+        assignItemRect(SLUNGSHOT,       15, 16);
+    }
+
+    // ---- TRINKETS --- //
+    private static final int XP_TRINKETS = CUST + 64;  // 64 -> 79
+    public static final int LUCKY_COIN   = XP_TRINKETS + 0;
+    public static final int WOODEN_SPOON = XP_TRINKETS + 1;
+
+    static{
+        assignItemRect(LUCKY_COIN,      13, 13);
+        assignItemRect(WOODEN_SPOON,    14, 14);
+    }
+
+    // ---- ARTIFACTS --- //
+    private static final int XP_ARTIFACTS  = CUST + 80;  // 80 -> 95
+    public static final int SPECTERNOMICON = XP_ARTIFACTS + 0;
+
+    static{
+        assignItemRect(SPECTERNOMICON,     13, 16);
+    }
+
+    // ---- FOOD --- //
+    private static final int XP_FOOD        = CUST + 96; // 96 -> 127
+    public static final int PASTA           = XP_FOOD + 0;
+    public static final int GRUEL           = XP_FOOD + 1;
+    public static final int RIBS            = XP_FOOD + 2;
+    public static final int DRIED_MEAT      = XP_FOOD + 3;
+    public static final int WHEAT_BREAD     = XP_FOOD + 4;
+    public static final int RYE_BREAD       = XP_FOOD + 5;
+    public static final int HONEY           = XP_FOOD + 6;
+    public static final int BUN             = XP_FOOD + 7;
+    public static final int HUNTER_SANDWICH = XP_FOOD + 8;
+    public static final int BRYMLENT_TART   = XP_FOOD + 9;
+    public static final int GOLDEN_BERRY    = XP_FOOD + 10;
+    public static final int SURVIVAL_RATION = XP_FOOD + 11;
+
+    static{
+        assignItemRect(PASTA,          16, 15);
+        assignItemRect(GRUEL,          16, 15);
+        assignItemRect(RIBS,           15, 14);
+        assignItemRect(DRIED_MEAT,     13, 9);
+        assignItemRect(WHEAT_BREAD,    16, 11);
+        assignItemRect(RYE_BREAD,      16, 10);
+        assignItemRect(HONEY,          12, 14);
+        assignItemRect(BUN,            14, 12);
+        assignItemRect(HUNTER_SANDWICH,15, 10);
+        assignItemRect(BRYMLENT_TART,  16, 11);
+        assignItemRect(GOLDEN_BERRY,    9, 11);
+        assignItemRect(SURVIVAL_RATION,14, 12);
+    }
+    // ----------------------------------- EXPANDED CONTENT ----------------------------------- //
+
 
 	//for smaller 8x8 icons that often accompany an item sprite
 	public static class Icons {

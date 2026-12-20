@@ -201,7 +201,13 @@ public class StrongDM100 extends DM100 {
     }
 
     // Acts just after the character it is attached. Used to warn the DM100 about where the enemy has moved.
+    // We do not use TargetActTriggerBuff because it triggers before the char act, we need it to trigger after.
     public static class MovementDetector extends Buff {
+
+        {
+            actPriority = HERO_PRIO - 1;
+        }
+
         public int dm100ID = -1;
         private int targetAttachPos = -1;
 
@@ -209,12 +215,6 @@ public class StrongDM100 extends DM100 {
         public boolean attachTo(Char target) {
             targetAttachPos = target.pos;
             spend(target.cooldown());
-
-            if (target instanceof Hero){
-                actPriority = HERO_PRIO - 5;
-            }else {
-                actPriority = MOB_PRIO - 5;
-            }
             return super.attachTo(target);
         }
 

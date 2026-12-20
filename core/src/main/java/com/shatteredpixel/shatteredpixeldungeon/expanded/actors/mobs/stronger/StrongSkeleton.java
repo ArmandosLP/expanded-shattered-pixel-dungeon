@@ -63,7 +63,7 @@ public class StrongSkeleton extends Skeleton {
     private int durability = 0;
 
     public static void rollForWeapon(Mob m){
-        //We roll for a weapon always to ensure that rollForWeapon does not affect levelgen RNG
+        // We roll for a weapon always to ensure that rollForWeapon does not affect levelgen RNG
         float roll = Random.Float();
         if (m instanceof StrongSkeleton && Dungeon.isExpandedChallenged(ExpandedChallenges.STRONGER_MOBS)){
             ((StrongSkeleton) m).durability = 1;

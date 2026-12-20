@@ -28,8 +28,7 @@ public class StrongSnake extends Snake {
 
     // If ExpandedChallenges.STRONGER_MOBS is active, snakes can see through tall/furrowed grass and do not destroy it when walking on it.
     // See Level.updateFieldOfView() and HighGrass.trample()
-    // FIXME It would be nice to have a buff that allows seeing through high grass instead of having to change trample() for every mob
-
+    // FIXME It would be nice to have a buff or property that allows seeing through high grass instead of having to change trample() for every mob
 
     @Override
     public String description() {

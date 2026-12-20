@@ -30,7 +30,7 @@ public class SoulPact extends Buff implements Hero.Doom {
 		if (level <= 0){
 			return BuffIndicator.NONE;
 		}else{
-			return BuffIndicator.BLOOD_PACT;
+			return BuffIndicator.SOUL_PACT;
 		}
 	}
 

@@ -137,7 +137,6 @@ public enum Icons {
 	PURIGRO,
 	ARCNOR,
 	ALASTAIR,
-    // FIXME
     ARMANDOS,
     ALAN,
     PAJA;
@@ -164,20 +163,18 @@ public enum Icons {
 		}
 
 		switch (type) {
-            // FIXME
             case ARMANDOS:
-                icon.frame( icon.texture.uvRectBySize( 0, 213, 45, 43 ) );
+                icon.frame( icon.texture.uvRectBySize( 0, 0, 45, 43 ) );
                 icon.scale.set(PixelScene.align(0.40f));
                 break;
             case ALAN:
-                icon.frame( icon.texture.uvRectBySize( 45, 224, 32, 32 ) );
+                icon.frame( icon.texture.uvRectBySize( 45, 0, 32, 32 ) );
                 icon.scale.set(PixelScene.align(0.49f));
                 break;
             case PAJA:
-                icon.frame( icon.texture.uvRectBySize( 77, 224, 32, 32 ) );
+                icon.frame( icon.texture.uvRectBySize( 77, 0, 32, 32 ) );
                 icon.scale.set(PixelScene.align(0.49f));
                 break;
-                // FIXME
 			case ENTER:
 				icon.frame( icon.texture.uvRectBySize( 0, 0, 16, 16 ) );
 				break;

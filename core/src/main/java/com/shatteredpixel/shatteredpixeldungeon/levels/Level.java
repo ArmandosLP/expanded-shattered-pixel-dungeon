@@ -539,18 +539,18 @@ public abstract class Level implements Bundlable {
 	abstract protected boolean build();
 	
 	private ArrayList<Class<?extends Mob>> mobsToSpawn = new ArrayList<>();
-	
-	public Mob createMob() {
-		if (mobsToSpawn == null || mobsToSpawn.isEmpty()) {
-			mobsToSpawn = MobSpawner.getMobRotation(Dungeon.depth);
-		}
 
-        Mob m = Reflection.newInstance(mobsToSpawn.remove(0));
-        if (m instanceof Skeleton){
-            StrongSkeleton.rollForWeapon(m);
+    public Mob createMob() {
+        if (mobsToSpawn == null || mobsToSpawn.isEmpty()) {
+            mobsToSpawn = MobSpawner.getMobRotation(Dungeon.depth);
         }
-		return m;
-	}
+
+        return Reflection.newInstance(mobsToSpawn.remove(0));
+    }
+
+    public void rollForSkeletonWeapon(Mob mob){
+        StrongSkeleton.rollForWeapon(mob);
+    }
 
 	public void rollForChampion(Mob m){
 		ChampionEnemy.rollForChampion(m);
@@ -788,6 +788,7 @@ public abstract class Level implements Bundlable {
 
 		Mob mob = createMob();
 
+        rollForSkeletonWeapon(mob);
 		rollForChampion(mob);
 		if (mob.state != mob.PASSIVE) {
 			mob.state = mob.WANDERING;
